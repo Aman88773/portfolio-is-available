@@ -13,8 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Файлдарды және verify.js тексеру
+      - name: Файлдарды және тексерулерді іске қосу
         run: |
           ls -la
           node verify.js
-         node run_live_system.js
+          node run_live_system.js
