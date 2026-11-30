@@ -1,72 +1,28 @@
 <!doctype html>
 <html lang="kk">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Аман — Веб, Боттар және Мобильді Жүйелер</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0b0f17; color: #f1f5f9; line-height: 1.6; }
-    header { max-width: 960px; margin: 0 auto; padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; flex-wrap: wrap; gap: 12px; }
-    .brand { font-weight: 700; font-size: 1.15rem; color: #38bdf8; }
-    nav a { color: #cbd5e1; text-decoration: none; margin-left: 16px; font-size: 0.95rem; }
-    nav a:hover { color: #ffffff; }
-    main { max-width: 960px; margin: 0 auto; padding: 40px 20px; }
-    h1 { font-size: 2rem; margin-bottom: 12px; }
-    .lead { color: #94a3b8; max-width: 680px; margin-bottom: 32px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 36px; }
-    .card { background: #111827; border: 1px solid #1e293b; border-radius: 14px; padding: 20px; }
-    .card h2 { font-size: 1.08rem; margin-bottom: 8px; color: #f8fafc; }
-    .card p { font-size: 0.92rem; color: #94a3b8; }
-    .contact { background: #111827; border: 1px solid #1e293b; border-radius: 14px; padding: 22px; }
-    input, textarea, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 1px solid #334155; background: #0b0f17; color: #fff; }
-    button { background: #0284c7; border: none; font-weight: 600; cursor: pointer; }
-    button:hover { background: #0369a1; }
-    #res { margin-top: 12px; color: #38bdf8; font-size: 0.9rem; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Аманжол Темешалиев — Веб, Боттар және Zhairem Taxi</title>
 </head>
-<body>
-  <header>
-    <div class="brand">AMAN // LIVE</div>
-    <nav>
-      <a href="#services">Қызметтер</a>
-      <a href="#taxi">Zhairem Taxi</a>
-      <a href="#contact">Байланыс</a>
-    </nav>
-  </header>
+<body data-settlement="Жәйрем кенті" data-base-fare-kzt="400" data-owner-device="iPhone 15 Pro Max">
   <main>
-    <h1>Веб-сайттар, автоматты боттар және қосымшалар</h1>
-    <p class="lead">Бизнес сұраныстарын өңдейтін жүйелер, автоматтандыру және Жәйрем кентіне арналған таксопарк шешімдері.</p>
-    <div id="services" class="grid">
-      <div class="card">
-        <h2>Веб-әзірлеу</h2>
-        <p>Нақты міндетке сай, артық бөлімдерсіз жылдам ашылатын веб-сайттар.</p>
-      </div>
-      <div class="card">
-        <h2>WhatsApp &amp; Telegram боттар</h2>
-        <p>Клиентпен сөйлесіп, мәселені талдайтын және нақты шешім шығаратын боттар.</p>
-      </div>
-      <div id="taxi" class="card">
-        <h2>Zhairem Taxi</h2>
-        <p>Телефон нөміріне байланған тірі жүйе және 400 теңге бастапқы тариф.</p>
-      </div>
-    </div>
-    <section id="contact" class="contact">
-      <h2>Байланыс</h2>
-      <form id="f">
-        <input name="name" placeholder="Атыңыз және телефон/Telegram" required />
-        <textarea name="message" rows="3" placeholder="Қандай мәселені шешу керек?" required></textarea>
-        <button type="submit">Өтінім жіберу</button>
-      </form>
-      <div id="res"></div>
+    <h1>Аманжол Темешалиев — Тірі Экожүйе</h1>
+    <p>Веб-сайттар, WhatsApp және Telegram боттар, автоматтандыру жүйелері.</p>
+
+    <section id="zhairem-taxi">
+      <h2>Zhairem Taxi — Жәйрем кенті</h2>
+      <p>Бастапқы тариф: <strong id="base-fare">400</strong> ₸. Телефон нөмірімен тапсырыс қабылдау.</p>
+    </section>
+
+    <section id="media-channels">
+      <h2>Контент арналары</h2>
+      <ul>
+        <li>Legend — Қазақ және әлем тарихы (YouTube)</li>
+        <li>Legend — Халықаралық футбол (TikTok)</li>
+        <li>CineVault — Халықаралық кино (TikTok)</li>
+      </ul>
     </section>
   </main>
-  <script>
-    document.getElementById('f').addEventListener('submit', (e) => {
-      e.preventDefault();
-      document.getElementById('res').textContent = 'Өтінім дайындалды. Тікелей байланысқа шығуға болады.';
-      e.target.reset();
-    });
-  </script>
 </body>
 </html>
