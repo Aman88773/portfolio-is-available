@@ -1,9 +1,4 @@
-function evaluateDeviceHealth({
-  device = 'iPhone 15 Pro Max',
-  network = '4G',
-  batteryPercent = 48,
-  lowPowerMode = false,
-  reachability = 'ONLINE'
+ONLINE'
 } = {}) {
   const alerts = [];
 
@@ -40,5 +35,5 @@ if (require.main === module) {
   console.log('iPhone Guard LIVE:', currentCheck.device, '|', currentCheck.mode, '|', currentCheck.status, '|', `${currentCheck.batteryPercent}%`);
 }
 
-module.exports = { evaluateDeviceHealth };
+module.exports = { evaluateDeviceHealth
 
