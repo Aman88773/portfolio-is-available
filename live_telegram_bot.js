@@ -21,6 +21,36 @@ const BOT_API = `https://api.telegram.org/bot${TOKEN}`;
 const sessions = new Map();
 const seenUpdates = new Set();
 
+function tgRequest(method, payload = {}) {
+  return new Promise((resolve, reject) => {
+    const body = JSON.stringify(payload);
+    const req = https.request(
+      `${BOT_API}/${method}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(body),
+        },
+      },
+      (res) => {
+        let data = "";
+        res.on("data", (chunk) => (data += chunk));
+        res.on("end", () => {
+          try {
+            resolve(JSON.parse(data));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+    );
+    req.on("error", reject);
+    req.write(body);
+    req.end();
+  });
+}
+
 function pickOne(list, seed) {
   return list[Math.abs(seed) % list.length];
 }
@@ -52,8 +82,8 @@ function buildReply(chatId, text) {
   if (askedWork) {
     return pickOne(
       [
-        "Аманның қолынан сайт, мобильді қосымша мен автоматты бот жасау келеді. Жәйрем кентінде 400 теңгеден басталатын Zhairem Taxi жобасы да бар, өзіне хабарласқың келсе нөмірі — 77478632459. Қайсысы бойынша көмек керек?",
-        "Ол негізі сайттар мен боттар, қосымшалар жасайды, әрі Жәйрем кентінде бастапқы 400 теңге тарифі бар Zhairem Taxi-ді жүргізеді. Байланыс нөмірі: 77478632459. Нақты не қажет болып тұр?",
+        "Аман негізі сайттар, мобильді қосымшалар мен автоматты боттар жасайды. Жәйрем кентінде 400 теңгеден басталатын Zhairem Taxi жобасы да бар, өзіне хабарласқың келсе нөмірі — 77478632459. Саған нақты қайсысы керек болып тұр?",
+        "Ол сайт, қосымша және бот жасаумен айналысады, әрі Жәйрем кентінде бастапқы 400 теңге тарифі бар Zhairem Taxi-ді дамытады. Байланыс нөмірі: 77478632459. Қай бағыт бойынша айтайын?",
       ],
       state.turns
     );
@@ -83,7 +113,7 @@ function buildReply(chatId, text) {
     return pickOne(
       [
         "Жарайды, жақсы демал! Кейін тағы хабарласарсың.",
-        "Оқасы жоқ, аман бол. Жақсы түс тілеймін!",
+        "Оқасы жоқ, аман бол. Жақсы демал!",
       ],
       state.turns
     );
@@ -102,7 +132,7 @@ function buildReply(chatId, text) {
   if (lower.includes("жұмыста") || lower.includes("шарша") || lower.includes("ұйқы") || lower.includes("түн")) {
     return pickOne(
       [
-        "Уақыт та біраз болып қалыпты, шамалы демалып алсаң да болады.",
+        "Уақыт та біраз болып қалыпты, шамалы тынығып алсаң да болады.",
         "Шаршасаң көп отырма, ертең де іс бітпейді ғой.",
       ],
       state.turns
@@ -160,6 +190,7 @@ async function poll() {
 
 console.log("Men_komekshi_bot тірі режимде іске қосылды");
 poll();
+
 
 
 
