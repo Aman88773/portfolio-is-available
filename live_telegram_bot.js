@@ -1,68 +1,61 @@
-const https = require("https");
-const http = require("http");
-
-const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-if (!TOKEN) {
-  console.error("TELEGRAM_BOT_TOKEN табылмады");
-  process.exit(1);
-}
-
-const PORT = process.env.PORT || 3000;
-http
-  .createServer((req, res) => {
-    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Men_komekshi_bot is alive");
-  })
-  .listen(PORT, () => {
-    console.log(`HTTP health server listening on port ${PORT}`);
-  });
-
-const BOT_API = `https://api.telegram.org/bot${TOKEN}`;
-const sessions = new Map();
-
-function tgRequest(method, payload = {}) {
-  return new Promise((resolve, reject) => {
-    const body = JSON.stringify(payload);
-    const req = https.request(
-      `${BOT_API}/${method}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Content-Length": Buffer.byteLength(body),
-        },
-      },
-      (res) => {
-        let data = "";
-        res.on("data", (chunk) => (data += chunk));
-        res.on("end", () => {
-          try {
-            resolve(JSON.parse(data));
-          } catch (err) {
-            reject(err);
-          }
-        });
-      }
-    );
-    req.on("error", reject);
-    req.write(body);
-    req.end();
-  });
-}
-
 function buildReply(chatId, text) {
   const clean = (text || "").trim();
   const state = sessions.get(chatId) || { turns: 0, introduced: false };
   state.turns += 1;
 
   const lower = clean.toLowerCase();
-  const asksWork =
+
+  const askedWork =
     lower.includes("жұмыс") ||
-    lower.includes("такси") ||
+    lower.includes("қызмет") ||
+    lower.includes("тапсырыс") ||
+    lower.includes("жасайды") ||
+    lower.includes("не істейді") ||
+    lower.includes("немен айналысады") ||
     lower.includes("сайт") ||
     lower.includes("бот") ||
-    lower.includes("қызмет") ||
-    lower.includes("қосымша");
-  ;
+    lower.includes("қосымша") ||
+    lower.includes("такси") ||
+    lower.includes("баға") ||
+    lower.includes("тариф") ||
+    lower.includes("нөмір") ||
+    lower.includes("байланыс");
+
+  if (askedWork) {
+    state.introduced = true;
+    sessions.set(chatId, state);
+    return (
+      "Аман сайттар, мобильді қосымшалар және автоматты боттар жасайды. " +
+      "Сондай-ақ Жәйрем кентінде бастапқы 400 теңге тарифімен жұмыс істейтін Zhairem Taxi жобасын дамытады. " +
+      "Тікелей байланыс нөмірі: 77478632459. Қай бағыт бойынша нақтырақ айтайын?"
+    );
+  }
+
+  sessions.set(chatId, state);
+
+  if (clean === "/start") {
+    return "Сәлем! Қал-жағдайың қалай? Бүгін күн қалай өтті?";
+  }
+
+  if (lower.includes("сәлем") || lower.includes("қалайсың") || lower.includes("хал")) {
+    return "Өзім жақсымын, рақмет! Сенде қандай жаңалық, немен айналысып жүрсің?";
+  }
+
+  if (
+    lower.includes("сау бол") ||
+    lower.includes("көріскенше") ||
+    lower.includes("рақмет") ||
+    lower.includes("рахмет")
+  ) {
+    return "Жарайды, аман бол! Тағы сөйлескенше.";
+  }
+
+  if (clean.endsWith("?")) {
+    return "Қызық сұрақ екен. Өзің қалай ойлайсың?";
+  }
+
+  return "Түсіндім, қызық екен. Әрі қарай не болып жатыр?";
+}
+
 
          
