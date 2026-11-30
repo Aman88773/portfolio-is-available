@@ -21,6 +21,7 @@ function buildContentPack(channelKey, topic = '') {
     channelKey: CHANNELS[channelKey] ? channelKey : 'legend_history',
     channelTitle: channel.title,
     topic: cleanTopic,
+    status: 'LIVE_PACK_READY',
     idea: `${cleanTopic} — нақты фактілер мен күтпеген бұрылыс арқылы көрерменді басынан аяғына дейін ұстап тұру.`,
     script: `Кіріспе (0-3 сек): "${cleanTopic}" туралы көпшілік біле бермейтін шындық. Негізгі бөлім: 3 нақты кезең. Қорытынды: қысқа түйін және пікірге сұрақ.`,
     prompt: `Cinematic realistic scene for "${cleanTopic}", dramatic lighting, crisp detail, clean framing, no watermark`,
@@ -28,7 +29,13 @@ function buildContentPack(channelKey, topic = '') {
   };
 }
 
-const samplePack = buildContentPack('legend_history', 'Ұлы Дала тарихындағы шешуші бетбұрыс');
-console.log('Content Bot OK:', samplePack.channelTitle, '|', samplePack.topic);
+if (require.main === module) {
+  const packs = [
+    buildContentPack('legend_history', 'Ұлы Дала тарихындағы шешуші бетбұрыс'),
+    buildContentPack('legend_football', 'Халықаралық матчтағы шешуші гол'),
+    buildContentPack('cinevault', 'Кино әлеміндегі күтпеген бұрылыс')
+  ];
+  console.log('Content Bot LIVE:', packs.map((p) => `${p.channelKey}:${p.status}`).join(' | '));
+}
 
 module.exports = { CHANNELS, buildContentPack };
