@@ -1,7 +1,7 @@
 const { createTaxiOrder, BASE_FARE_KZT, SETTLEMENT } = require('./zhairem_taxi');
 
 function buildDirectChannelLinks(options = {}) {
-  const digits = String(options.whatsappDigits || '77011234567').replace(/\D/g, '');
+  const digits = String(options.whatsappDigits || '77478632459').replace(/\D/g, '');
   const bot = String(options.telegramBotUsername || 'AmanLiveBot').replace(/^@/, '').trim();
   const encoded = encodeURIComponent(String(options.text || '').trim());
 
