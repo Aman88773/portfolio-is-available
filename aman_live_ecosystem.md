@@ -1,20 +1,56 @@
-Aman Live Ecosystem — 7 Блоктың Толық Коды
-Бұл құжатта демо-режимсіз, терминал арқылы іске қосылатын 7 модульдің барлық коды рет-реттімен берілген.
-Алдын ала дайындық (Termux / Linux терминалы)
-1-БЛОК: Басқарушы қосымша және робот (⁠control-hub/server.js⁠)
-Ескі бот процестерін тоқтатып, барлық тірі модульдердің статусын бақылайтын орталық панель.
-Іске қосу:
-2-БЛОК: Жеке веб-сайт (⁠website/index.js⁠)
-Артық бөлімдері алынып тасталған, заманауи, өтінім қабылдайтын веб-сайт.
-Іске қосу:
-3 және 4-БЛОК: WhatsApp және Telegram Web боттар (⁠bots/⁠)
-3.1. Ортақ диалог және шешім модулі (⁠bots/assistant_engine.js⁠)
-3.2. Telegram Web бот (⁠bots/telegram_bot.js⁠)
-3.3. WhatsApp тірі бот webhook сервері (⁠bots/whatsapp_bot.js⁠)
-5 және 8-БЛОК: «Zhairem taxi» тірі жүйесі (⁠zhairem-taxi/taxi_core.js⁠)
-Бастапқы тариф 400 теңге, телефон нөмірін форматтап тексеру және нақты тапсырыстар тізімі.
-Іске қосу:
-6-БЛОК: Контент боты — «Legend» және «CineVault» (⁠bots/content_bot.js⁠)
-Іске қосу:
-7-БЛОК: iPhone 15 Pro Max бақылау боты (⁠bots/iphone_guard.js⁠)
-Іске қосу:
+const { createTaxiOrder, BASE_FARE_KZT, SETTLEMENT } = require('./zhairem_taxi');
+
+function buildChannelPayload(channel, text = '', context = {}) {
+  const cleanChannel = ['whatsapp', 'telegram'].includes(String(channel).toLowerCase())
+    ? String(channel).toLowerCase()
+    : 'telegram';
+  const clean = String(text).trim();
+  const lower = clean.toLowerCase();
+
+  if (!clean) {
+    return {
+      channel: cleanChannel,
+      intent: 'clarify',
+      reply: 'Сәлеметсіз бе! Веб-сайт, WhatsApp/Telegram бот немесе Жәйрем кентіндегі такси бойынша қандай міндетті шешу керек?'
+    };
+  }
+
+  if (lower.includes('такси') || lower.includes('400') || lower.includes('жәйрем') || lower.includes('жайрем')) {
+    const order = context.phone && context.pickup
+      ? createTaxiOrder({ phone: context.phone, pickup: context.pickup, dropoff: context.dropoff })
+      : null;
+
+    return {
+      channel: cleanChannel,
+      intent: 'zhairem_taxi',
+      fareKZT: BASE_FARE_KZT,
+      settlement: SETTLEMENT,
+      order,
+      reply: order && order.ok
+        ? `Тапсырыс дайындалды (${order.orderId}): ${SETTLEMENT}, ${order.pickup} -> ${order.dropoff}, ${order.totalFareKZT} ₸.`
+        : `${SETTLEMENT} бойынша Zhairem Taxi бастапқы тарифі — ${BASE_FARE_KZT} теңге. Алу нүктесі мен телефон нөміріңізді жазыңыз.`
+    };
+  }
+
+  if (lower.includes('бот') || lower.includes('whatsapp') || lower.includes('telegram') || lower.includes('сайт')) {
+    return {
+      channel: cleanChannel,
+      intent: 'client_service',
+      reply: 'Сұранысыңыз қабылданды: веб-сайт, бот немесе автоматтандыру бойынша нақты міндетті және байланыс нөміріңізді жазыңыз.'
+    };
+  }
+
+  return {
+    channel: cleanChannel,
+    intent: 'general_inquiry',
+    reply: 'Хабарламаңыз қабылданды. Қандай бағытта көмек керек екенін қысқаша жазыңыз.'
+  };
+}
+
+if (require.main === module) {
+  const sample = buildChannelPayload('whatsapp', 'Жәйремде такси керек');
+  console.log('Assistant Engine LIVE:', sample.channel, '|', sample.intent, '|', sample.reply);
+}
+
+module.exports = { buildChannelPayload };
+
