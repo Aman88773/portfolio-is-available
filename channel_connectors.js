@@ -31,4 +31,4 @@ if (require.main === module) {
   console.log('Channel Connectors LIVE:', sample.channel, '|', sample.intent, '|', sample.links.whatsappUrl);
 }
 
-module.exports = { buildDirectChannelLinks, createLiveBotResponse };
+module.exports = { buildDirectChannelLinks, createLiveBotResponse
