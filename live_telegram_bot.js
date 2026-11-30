@@ -63,67 +63,6 @@ function buildReply(chatId, text) {
     lower.includes("бот") ||
     lower.includes("қызмет") ||
     lower.includes("қосымша");
-  const endsChat =
-    lower.includes("сау бол") ||
-    lower.includes("көріскенше") ||
-    lower.includes("рақмет") ||
-    lower.includes("рахмет");
-
-  if (clean === "/start") {
-    state.turns = 1;
-    sessions.set(chatId, state);
-    return "Сәлем! Қал-жағдайың қалай? Бүгін көңіл-күйің мен істерің қалай жүріп жатыр?";
-  }
-
-  if (!state.introduced && (asksWork || endsChat || state.turns >= 4)) {
-    state.introduced = true;
-    sessions.set(chatId, state);
-    return (
-      "Айтпақшы, мен Аманның көмекшісімін. Ол сайттар, мобильді қосымшалар және автоматты боттар жасайды, " +
-      "сондай-ақ Жәйрем кентінде бастапқы 400 теңге тарифімен жұмыс істейтін Zhairem Taxi жобасын дамытады. " +
-      "Байланыс нөмірі: 77478632459. Қандай да бір сұрағың немесе тапсырысың болса, емін-еркін айта бер!"
-    );
-  }
-
-  sessions.set(chatId, state);
-
-  if (lower.includes("сәлем") || lower.includes("қалайсың") || lower.includes("хал")) {
-    return "Өзім жақсымын, рақмет! Сенде қандай жаңалық, немен айналысып жүрсің?";
-  }
-
-  return `«${clean}» дегенің қызық екен. Тағы не жайында сөйлескің келеді?`;
-}
-
-let offset = 0;
-
-async function poll() {
-  while (true) {
-    try {
-      const res = await tgRequest("getUpdates", {
-        offset,
-        timeout: 25,
-      });
-      if (res && res.ok && Array.isArray(res.result)) {
-        for (const update of res.result) {
-          offset = update.update_id + 1;
-          const msg = update.message;
-          if (msg && msg.chat && typeof msg.text === "string") {
-            const reply = buildReply(msg.chat.id, msg.text);
-            await tgRequest("sendMessage", {
-              chat_id: msg.chat.id,
-              text: reply,
-            });
-          }
-        }
-      }
-    } catch (err) {
-      console.error("Polling error:", err.message || err);
-      await new Promise((r) => setTimeout(r, 3000));
-    }
-  }
-}
-
-console.log("Men_komekshi_bot тірі режимде іске қосылды");
-poll();
+  ;
 
          
