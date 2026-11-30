@@ -1,8 +1,33 @@
+const https = require("https");
+const http = require("http");
+
+const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+if (!TOKEN) {
+  console.error("TELEGRAM_BOT_TOKEN табылмады");
+  process.exit(1);
+}
+
+const PORT = process.env.PORT || 3000;
+http
+  .createServer((req, res) => {
+    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Men_komekshi_bot is alive");
+  })
+  .listen(PORT, () => {
+    console.log(`HTTP health server listening on port ${PORT}`);
+  });
+
+const BOT_API = `https://api.telegram.org/bot${TOKEN}`;
+const sessions = new Map();
 const seenUpdates = new Set();
+
+function pickOne(list, seed) {
+  return list[Math.abs(seed) % list.length];
+}
 
 function buildReply(chatId, text) {
   const clean = (text || "").trim();
-  const state = sessions.get(chatId) || { turns: 0, introduced: false };
+  const state = sessions.get(chatId) || { turns: 0 };
   state.turns += 1;
   sessions.set(chatId, state);
 
@@ -25,21 +50,28 @@ function buildReply(chatId, text) {
     lower.includes("байланыс");
 
   if (askedWork) {
-    state.introduced = true;
-    sessions.set(chatId, state);
-    return (
-      "Аман негізі сайттар, мобильді қосымшалар мен боттар жасайды. " +
-      "Жәйрем кентінде 400 теңгеден басталатын Zhairem Taxi де бар, хабарласатын нөмірі — 77478632459. " +
-      "Саған нақты қайсысы керек болып тұр?"
+    return pickOne(
+      [
+        "Аманның қолынан сайт, мобильді қосымша мен автоматты бот жасау келеді. Жәйрем кентінде 400 теңгеден басталатын Zhairem Taxi жобасы да бар, өзіне хабарласқың келсе нөмірі — 77478632459. Қайсысы бойынша көмек керек?",
+        "Ол негізі сайттар мен боттар, қосымшалар жасайды, әрі Жәйрем кентінде бастапқы 400 теңге тарифі бар Zhairem Taxi-ді жүргізеді. Байланыс нөмірі: 77478632459. Нақты не қажет болып тұр?",
+      ],
+      state.turns
     );
   }
 
   if (clean === "/start") {
-    return "Сәлем! Қалайсың, күн қалай өтті?";
+    return "Сәлем! Қал-жағдай қалай, күн қалай өтті?";
   }
 
   if (lower.includes("сәлем") || lower.includes("қалайсың") || lower.includes("хал")) {
-    return "Жақсы, шүкір, өзіңде не жаңалық? Не істеп жатырсың?";
+    return pickOne(
+      [
+        "Жақсы, шүкір, өзіңде не жаңалық? Не істеп жатырсың?",
+        "Аман-есенбіз, рақмет. Өзіңнің көңіл-күйің қалай, қайда жүрсің?",
+        "Жақсымын, өзің қалайсың? Бүгін қандай ойлар, қандай істер болып жатыр?",
+      ],
+      state.turns
+    );
   }
 
   if (
@@ -48,24 +80,44 @@ function buildReply(chatId, text) {
     lower.includes("рақмет") ||
     lower.includes("рахмет")
   ) {
-    return "Жарайды, жақсы демал! Тағы сөйлесерміз.";
+    return pickOne(
+      [
+        "Жарайды, жақсы демал! Кейін тағы хабарласарсың.",
+        "Оқасы жоқ, аман бол. Жақсы түс тілеймін!",
+      ],
+      state.turns
+    );
   }
 
   if (lower.includes("жақсы") || lower.includes("шүкір") || lower.includes("бәрі ойдағыдай")) {
-    return "Оған не жетсін. Жоспарларың қалай жүріп жатыр?";
+    return pickOne(
+      [
+        "Ең бастысы сол ғой. Жоспарларың қалай жүріп жатыр?",
+        "Керемет екен. Бүгін не бітірдің?",
+      ],
+      state.turns
+    );
   }
 
-  if (lower.includes("жұмыста") || lower.includes("шарша") || lower.includes("ұйқы")) {
-    return "Түн ортасы ауып кетіпті ғой, шамалы тынығып алсаң да болады.";
+  if (lower.includes("жұмыста") || lower.includes("шарша") || lower.includes("ұйқы") || lower.includes("түн")) {
+    return pickOne(
+      [
+        "Уақыт та біраз болып қалыпты, шамалы демалып алсаң да болады.",
+        "Шаршасаң көп отырма, ертең де іс бітпейді ғой.",
+      ],
+      state.turns
+    );
   }
 
-  const naturalReplies = [
-    "Иә, солай екен. Сосын не болды?",
-    "Ол жағы да бар. Өзіңнің көңіл-күйің қалай?",
-    "Түсінікті, біртіндеп реттеледі ғой.",
-    "Бүгін ең бастысы не бітірдің?"
-  ];
-  return naturalReplies[state.turns % naturalReplies.length];
+  return pickOne(
+    [
+      "Иә, өмірде сондай да болады. Сосын не болды?",
+      "Бұл жағын да түсінуге болады. Өзің қалай қабылдадың?",
+      "Жайлап реттеледі ғой. Енді не істемексің?",
+      "Қызық екен. Тағы не айтайын деп едің?",
+    ],
+    state.turns
+  );
 }
 
 let offset = 0;
@@ -105,6 +157,10 @@ async function poll() {
     }
   }
 }
+
+console.log("Men_komekshi_bot тірі режимде іске қосылды");
+poll();
+
 
 
 
