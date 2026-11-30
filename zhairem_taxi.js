@@ -18,6 +18,7 @@ function normalizePhone(phone = '') {
 function createTaxiOrder({ phone, pickup, dropoff = '', extraStops = 0 }) {
   const cleanPhone = normalizePhone(phone);
   const cleanPickup = String(pickup || '').trim();
+  const cleanDropoff = String(dropoff || '').trim() || 'Кент ішіндегі бағыт';
 
   if (!cleanPhone) {
     return { ok: false, error: 'Байланыс телефон нөмірін дұрыс енгізіңіз.' };
@@ -28,24 +29,29 @@ function createTaxiOrder({ phone, pickup, dropoff = '', extraStops = 0 }) {
 
   const stops = Math.max(0, Number(extraStops) || 0);
   const totalFareKZT = BASE_FARE_KZT + stops * 100;
+  const orderId = `ZT-${Date.now().toString().slice(-6)}`;
 
   return {
     ok: true,
+    orderId,
     settlement: SETTLEMENT,
     phone: cleanPhone,
     pickup: cleanPickup,
-    dropoff: String(dropoff || '').trim() || 'Кент ішіндегі бағыт',
+    dropoff: cleanDropoff,
     baseFareKZT: BASE_FARE_KZT,
     totalFareKZT,
-    status: 'ACTIVE'
+    status: 'DISPATCH_READY',
+    summary: `Zhairem Taxi (${SETTLEMENT}) | #${orderId} | ${cleanPhone} | ${cleanPickup} -> ${cleanDropoff} | ${totalFareKZT} ₸`
   };
 }
 
-const testOrder = createTaxiOrder({
-  phone: '87011234567',
-  pickup: 'Орталық алаң'
-});
-
-console.log('Zhairem Taxi OK:', testOrder.settlement, '|', testOrder.phone, '|', `${testOrder.totalFareKZT} ₸`);
+if (require.main === module) {
+  const testOrder = createTaxiOrder({
+    phone: '87011234567',
+    pickup: 'Орталық алаң',
+    dropoff: 'Вокзал'
+  });
+  console.log('Zhairem Taxi LIVE:', testOrder.summary);
+}
 
 module.exports = { BASE_FARE_KZT, SETTLEMENT, normalizePhone, createTaxiOrder };
