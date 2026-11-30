@@ -14,26 +14,4 @@ function tgRequest(method, payload = {}) {
         },
       },
       (res) => {
-        let data = "";
-        res.on("data", (chunk) => (data += chunk));
-        res.on("end", () => {
-          try {
-            resolve(JSON.parse(data));
-          } catch (err) {
-            reject(err);
-          }
-        });
-      }
-    );
-    req.on("error", reject);
-    req.write(body);
-    req.end();
-  });
-}
-
-function buildReply(chatId, text) {
-  const clean = (text || "").trim();
-  const state = sessions.get(chatId) || { turns: 0, introduced: false };
-  state.turns += 1;
-
-  const lower = 
+         
