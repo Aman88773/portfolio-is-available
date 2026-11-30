@@ -54,4 +54,4 @@ function runFullEcosystemCheck() {
   });
 }
 
-runFullEcosystemCheck();
+runFullEcosystemCheck
