@@ -1,57 +1,57 @@
-const BASE_FARE_KZT = 400;
 const SETTLEMENT = 'Жәйрем кенті';
+const BASE_FARE_KZT = 400;
 
-function normalizePhone(phone = '') {
-  const digits = String(phone).replace(/\D/g, '');
+function normalizePhone(rawPhone = '') {
+  const digits = String(rawPhone || '').replace(/\D/g, '');
   if (digits.length === 11 && digits.startsWith('8')) {
-    return '+7' + digits.slice(1);
+    return `7${digits.slice(1)}`;
   }
-  if (digits.length === 11 && digits.startsWith('7')) {
-    return '+' + digits;
+  if (digits.length === 10 && digits.startsWith('7')) {
+    return `7${digits}`;
   }
-  if (digits.length === 10) {
-    return '+7' + digits;
-  }
-  return null;
+  return digits;
 }
 
-function createTaxiOrder({ phone, pickup, dropoff = '', extraStops = 0 }) {
-  const cleanPhone = normalizePhone(phone);
-  const cleanPickup = String(pickup || '').trim();
-  const cleanDropoff = String(dropoff || '').trim() || 'Кент ішіндегі бағыт';
+function createTaxiOrder(input = {}) {
+  const phone = normalizePhone(input.phone);
+  const pickup = String(input.pickup || '').trim();
+  const dropoff = String(input.dropoff || 'Кент іші').trim() || 'Кент іші';
+  const extraKZT = Math.max(0, Number(input.extraKZT || 0));
 
-  if (!cleanPhone) {
-    return { ok: false, error: 'Байланыс телефон нөмірін дұрыс енгізіңіз.' };
-  }
-  if (!cleanPickup) {
-    return { ok: false, error: 'Алу нүктесін көрсетіңіз.' };
+  if (phone.length < 11 || !pickup) {
+    return {
+      ok: false,
+      settlement: SETTLEMENT,
+      baseFareKZT: BASE_FARE_KZT,
+      error: 'Телефон нөмірі (11 цифр) және алу нүктесі қажет'
+    };
   }
 
-  const stops = Math.max(0, Number(extraStops) || 0);
-  const totalFareKZT = BASE_FARE_KZT + stops * 100;
-  const orderId = `ZT-${Date.now().toString().slice(-6)}`;
+  const totalFareKZT = BASE_FARE_KZT + extraKZT;
+  const orderId = `ZT-${phone.slice(-4)}-${totalFareKZT}`;
 
   return {
     ok: true,
     orderId,
     settlement: SETTLEMENT,
-    phone: cleanPhone,
-    pickup: cleanPickup,
-    dropoff: cleanDropoff,
+    phone: `+${phone}`,
+    pickup,
+    dropoff,
     baseFareKZT: BASE_FARE_KZT,
+    extraKZT,
     totalFareKZT,
-    status: 'DISPATCH_READY',
-    summary: `Zhairem Taxi (${SETTLEMENT}) | #${orderId} | ${cleanPhone} | ${cleanPickup} -> ${cleanDropoff} | ${totalFareKZT} ₸`
+    status: 'READY_FOR_DISPATCH',
+    summary: `${orderId} | ${SETTLEMENT} | +${phone} | ${pickup} -> ${dropoff} | ${totalFareKZT} ₸`
   };
 }
 
 if (require.main === module) {
   const testOrder = createTaxiOrder({
-    phone: '87011234567',
+    phone: '77478632459',
     pickup: 'Орталық алаң',
     dropoff: 'Вокзал'
   });
   console.log('Zhairem Taxi LIVE:', testOrder.summary);
 }
 
-module.exports = { BASE_FARE_KZT, SETTLEMENT, normalizePhone, createTaxiOrder };
+module.exports = { SETTLEMENT, BASE_FARE_KZT, normalizePhone, createTaxiOrder };
