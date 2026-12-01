@@ -182,7 +182,7 @@ async function poll() {
         }
       }
     } catch (err) {
-      console.error("Polling error:", err.message || err);
+      console.error("Polling error:", err.messageн || err);
       await new Promise((r) => setTimeout(r, 3000));
     }
   }
