@@ -250,7 +250,7 @@
                 <p class="field-help">Сурет тек профильде көрсетіледі; таңдауды браузер өзі басқарады.</p>
                 <input id="authPhoto" type="file" accept="image/*" capture="environment">
               </div>
-              <button class="button primary full" id="sendSms">Браузерден тестік код алу</button>
+              <button class="button primary full" id="sendSms">SMS код алу</button>
             </div>
             <div class="auth-step" id="authSms">
               <p>Телефон нөміріңізге растау коды жіберіледі. Кодты енгізіп, тіркелуді растаңыз.</p>
@@ -2185,7 +2185,7 @@
         $("#driverVehicle").textContent="";
         $("#aiMessages").innerHTML='<div class="message">Сәлеметсіз бе! Жайрем тарифі, Kaspi төлемі, құжаттар және бағыттар туралы сұраңыз.</div>';
         renderChat();renderHistory();renderNotifications();renderIntercityOrders();updateIntercityDestination();updateIntercityService();renderWeather();applyTheme();
-        $("#toastWrap").innerHTML='<div class="toast">Аккаунт пен қолданба деректері осы браузерден өшірілді.</div>';
+        $("#toastWrap").innerHTML='<div class="toast">Аккаунт пен қолданба деректері өшірілді.</div>';
         setTimeout(()=>{$("#toastWrap").innerHTML="";},4200);
         updateAccountUi();
       }catch(error){
