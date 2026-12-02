@@ -2039,7 +2039,7 @@
     $("#sendChat").addEventListener("click",()=>sendChat($("#chatInput").value));
     $("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat(e.currentTarget.value);});
     $("#micChat").addEventListener("click",()=>startSpeech(text=>sendChat(text)));
-    $("#inAppCall").addEventListener("click",()=>{
+    $("#inAppCall").addEventListener("click",()=>{fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Қосымша ішілік қоңырау әрекеті",goal:"taxi_call_attempt"})}).catch(()=>{});
       toast("Қосымша ішілік қоңырау веб-нұсқада қолдау таппайды. Телефон немесе WhatsApp қоңырауын пайдаланыңыз.");
     });
 
