@@ -855,6 +855,7 @@
       const etaMinutes=Math.max(0,Math.round(distance/averageSpeed*60));
       const hours=Math.floor(etaMinutes/60),minutes=etaMinutes%60;
       $("#gpsLatLng").textContent=geoLocation.lat.toFixed(5)+", "+geoLocation.lng.toFixed(5);
+      if(account){fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Жайрем Такси GPS: "+geoLocation.lat.toFixed(5)+", "+geoLocation.lng.toFixed(5),goal:"taxi_location_update",lat:geoLocation.lat,lng:geoLocation.lng,speedKmh:Math.round(gpsSpeedKmh||0),destination:navigationDestination||""})}).catch(()=>{});}
       $("#gpsSpeed").textContent=Math.round(gpsSpeedKmh)+" км/сағ";
       $("#gpsHeading").textContent=headingText(gpsHeading);
       $("#gpsDistanceEta").textContent=distance.toFixed(1)+" км / "+(hours?hours+" сағ ":"")+minutes+" мин";
