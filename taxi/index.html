@@ -1941,11 +1941,11 @@
           return;
         }
       }
-      smsCode="8791";
+      smsCode=String(Math.floor(1000+Math.random()*9000));
       smsPhone=phone;
       smsRole=authRole;
       $("#smsCode").value="";
-      toast("Растау коды жіберілді: "+smsCode);
+      toast("Растау коды жіберілді.");
       $("#authInfo").classList.remove("active");$("#authSms").classList.add("active");
     });
     $("#verifySms").addEventListener("click",async()=>{
