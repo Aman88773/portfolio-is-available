@@ -1192,7 +1192,7 @@
       try{
         window.speechSynthesis.cancel();
         const utterance=new SpeechSynthesisUtterance(text);
-        utterance.lang="kk-KZ";
+        const activeLang=(document.documentElement.lang||account?.lang||"").toLowerCase().startsWith("ru")?"ru-RU":"kk-KZ";utterance.lang=activeLang;
         utterance.onerror=()=>{
           $("#navigatorVoiceSupport").textContent="Дауыс оқылмады. Бағыт мәтіні экранда сақталады.";
         };
@@ -1824,7 +1824,7 @@
       }
       const releaseMicrophone=()=>stream?.getTracks().forEach(track=>track.stop());
       try{
-        const recognition=new SpeechRecognition();recognition.lang="kk-KZ";recognition.interimResults=false;
+        const recognition=new SpeechRecognition();const activeLang=(document.documentElement.lang||account?.lang||"").toLowerCase().startsWith("ru")?"ru-RU":"kk-KZ";recognition.lang=activeLang;recognition.interimResults=false;
         let receivedText=false,reportedError=false;
         recognition.onresult=e=>{
           const text=e.results?.[0]?.[0]?.transcript?.trim();
