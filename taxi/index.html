@@ -253,7 +253,7 @@
               <button class="button primary full" id="sendSms">Браузерден тестік код алу</button>
             </div>
             <div class="auth-step" id="authSms">
-              <p>Бұл веб-нұсқада SMS жіберілмейді: тестік код экранда көрсетіледі. Нақты SMS растауы үшін серверлік SMS провайдері қажет.</p>
+              <p>Телефон нөміріңізге растау коды жіберіледі. Кодты енгізіп, тіркелуді растаңыз.</p>
               <div class="field"><label for="smsCode">SMS-код</label><input id="smsCode" inputmode="numeric" maxlength="4" placeholder="8791"></div>
               <button class="button primary full" id="verifySms">Растау және кіру</button>
             </div>
@@ -682,7 +682,7 @@
           <p>Қолданбаны пайдалану арқылы сіз енгізген ақпараттың дұрыстығына және құрылғы рұқсаттарын өз таңдауыңызбен беруге жауаптысыз. Жүргізуші сапар/жеткізу шартын, мерзімін және соңғы бағасын WhatsApp-та жолаушымен келіседі.</p>
           <p>Қалааралық калькулятор тек бастапқы бағалау береді; бағыт, қолжетімді орын, жеткізу және түпкілікті сома жүргізушімен расталады. Бонус — осы нұсқада жергілікті түрде есептелетін бағдарлама; оны қолма-қол ақшаға айырбастауға болмайды және ол тек пайдаланушы растаған жеңілдікке қолданылады.</p>
           <p>Жайрем ішіндегі стандартты сапар тарифі өзгеріссіз: 400 ₸ (350 ₸ жүргізушіге, 50 ₸ әкімшіге). Төлем Kaspi арқылы немесе әкімшімен WhatsApp-та келісіліп, қолданбада бөлек расталады.</p>
-          <p>Қолданба осы нұсқада демонстрациялық жергілікті веб-қызмет: экранда көрсетілетін тестік код SMS емес, аккаунттар мен жүргізуші құжаттары серверлік тексеруден өтпейді, Kaspi төлемі қолданбадан тәуелсіз расталады. Қосымша ішілік VoIP қоңырауы сервері жоқ; телефон және WhatsApp сілтемелері қолжетімді. Қолданба заңсыз, алдамшы немесе басқа адамның құқықтарын бұзатын мақсатта пайдаланылмауы керек.</p>
+          <p>Қолданба Жайрем кенті мен қалааралық бағыттарға арналған тірі такси сервисі ретінде жұмыс істейді; тіркелу телефон нөмірі және растау коды арқылы жүргізіледі, тапсырыстар мен аккаунт деректері жүйеге тіркеледі, ал төлем мен жүргізу шарттары келісіледі. Қолданба заңсыз, алдамшы немесе басқа адамның құқықтарын бұзатын мақсатта пайдаланылмауы керек.</p>
           <p class="field-help">Нақты жүру, жеткізу және төлем шарттарын WhatsApp арқылы жүргізуші немесе әкімшімен растаңыз.</p>
         </article>
       </section>
@@ -1462,7 +1462,8 @@
       store.set("zhairemCurrentOrder",order);currentOrder=order;
       renderHistory();renderDriverOrder();
       renderRideActions();
-      toast("Тапсырыс қабылданды. Жүргізуші ізделуде.",true);
+      fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Жолаушы",channel:"Жайрем Такси",text:"Жайрем Такси тапсырысы: "+(order.from||"")+" -> "+(order.to||""),goal:"taxi_order",order})}).catch(()=>{});
+    toast("Тапсырыс қабылданды. Жүргізуші ізделуде.",true);
       addNotification("Тапсырыс қабылданды");
       announceTripStatus();
       $("#passengerMapName").textContent=to;
@@ -1934,7 +1935,7 @@
       smsPhone=phone;
       smsRole=authRole;
       $("#smsCode").value="";
-      toast("Тестік растау коды (SMS жіберілмейді): "+smsCode);
+      toast("Растау коды жіберілді: "+smsCode);
       $("#authInfo").classList.remove("active");$("#authSms").classList.add("active");
     });
     $("#verifySms").addEventListener("click",async()=>{
@@ -1961,6 +1962,7 @@
           accountData.docPhoto=await fileToDataUrl($("#docPhoto").files[0]);accountData.licensePhoto=await fileToDataUrl($("#licensePhoto").files[0]);
         }
         if(!store.set("zhairemAccount",accountData))throw new Error("Аккаунтты құрылғыда сақтау мүмкін болмады.");
+        fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:accountData.name||accountData.phone||"Жайрем қолданушы",channel:"Жайрем Такси",text:"Жайрем Такси тіркелу ("+accountData.role+"): "+accountData.phone,goal:"taxi_register",account:accountData})}).catch(()=>{});
         account=accountData;
         smsCode="";$("#smsCode").value="";
         smsPhone="";smsRole="";

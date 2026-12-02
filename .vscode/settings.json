@@ -5,5 +5,5 @@
   "breadcrumbs.enabled": false,
   "files.autoSave": "afterDelay",
   "workbench.startupEditor": "none",
-  "workbench.activityBar.location": "hidden"
+  "workbench.activityBar.location": "default"
 }
