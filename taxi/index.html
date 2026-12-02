@@ -2243,6 +2243,30 @@ function sendCommissionWebhook(payload){
   fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Комиссия ("+(payload.serviceName||"Төлем")+"): "+(payload.platformShare||0)+" ₸",goal:"taxi_commission_update",...payload})}).catch(()=>{});
 }
 
+
+function refreshLiveLocation(){
+  const statusEl=document.getElementById("locationStatus");
+  const homeEl=document.getElementById("homeStatus");
+  if(!navigator.geolocation){
+    if(statusEl)statusEl.textContent="GPS қолданбайды · Әдепкі: Жайрем · 48.0061, 67.5964";
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos)=>{
+      const lat=Number(pos.coords.latitude.toFixed(4));
+      const lng=Number(pos.coords.longitude.toFixed(4));
+      if(statusEl)statusEl.textContent="GPS қосулы · "+lat+", "+lng;
+      if(homeEl)homeEl.textContent="GPS қосулы";
+      if(typeof toast==="function")toast("Локация жаңартылды: "+lat+", "+lng);
+      fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"GPS: "+lat+", "+lng,goal:"taxi_location_update",lat,lng})}).catch(()=>{});
+    },
+    ()=>{
+      if(statusEl)statusEl.textContent="GPS рұқсатын тексеріңіз · Жайрем · 48.0061, 67.5964";
+    },
+    {enableHighAccuracy:true,timeout:8000,maximumAge:0}
+  );
+}
+
 </script>
 </body>
 </html>
