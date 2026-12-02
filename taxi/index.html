@@ -1686,6 +1686,7 @@
       nextBalance+=reward;
       nextMovements.unshift({id:"B-"+Date.now()+"-earned",accountId:account.id,role:account.role,type:"earned",amount:reward,reason:"Аяқталған қалааралық сапар / жеткізу",orderId:order.id,time:completedAt,balanceAfter:nextBalance});
       const nextAccount={...account,bonusBalances:{...(account.bonusBalances||{}),[account.role]:nextBalance},bonusBalance:nextBalance};
+      fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Қалааралық сапар аяқталды: "+(completedOrder.from||"")+" -> "+(completedOrder.to||""),goal:"taxi_intercity_completed",order:completedOrder})}).catch(()=>{});
       if(!store.setMany([
         ["zhairemIntercityTrips",nextOrders],
         ["zhairemBonusHistory",[...nextMovements,...movements].slice(0,200)],
