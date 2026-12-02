@@ -247,7 +247,7 @@
               </div>
               <div class="field">
                 <label for="authPhoto">Профиль фотосы (камера/галерея)</label>
-                <p class="field-help">Сурет тек профильде көрсетіледі; таңдауды браузер өзі басқарады.</p>
+                <p class="field-help">Сурет тек профильде көрсетіледі; фотосурет құрылғы жадынан таңдалады.</p>
                 <input id="authPhoto" type="file" accept="image/*" capture="environment">
               </div>
               <button class="button primary full" id="sendSms">SMS код алу</button>
@@ -650,7 +650,7 @@
           <p class="field-help">Рұқсаттар тек навигация, дауысты мәтінге айналдыру және сапар хабарламалары үшін сұралады. Қосымшада VoIP қоңырау қызметі жоқ. Рұқсат бермеу мәтіндік чатқа және Жайремнің әдепкі орнына әсер етпейді.</p>
           <div class="list">
             <div class="list-item"><strong>Геолокация</strong><span>GPS сапарды картада көрсету және жүргізушіге бағытты беру үшін ғана қолданылады.</span><span class="permission-state" data-permission-status="location">Күйі тексерілуде…</span></div>
-            <div class="list-item"><strong>Камера / суреттер</strong><span>Профиль фотосы және жүргізуші құжаттарының суреттері үшін. Файл таңдау кезінде браузердің камера/сурет рұқсаты сұралуы мүмкін.</span></div>
+            <div class="list-item"><strong>Камера / суреттер</strong><span>Профиль фотосы және жүргізуші құжаттарының суреттері үшін. Файл таңдау кезінде құрылғыдің камера/сурет рұқсаты сұралуы мүмкін.</span></div>
             <div class="list-item"><strong>Микрофон</strong><span>Чатқа немесе AI-көмекшіге дауысты мәтінге айналдыру үшін ғана. VoIP қоңырау қызметі жоқ.</span><span class="permission-state" data-permission-status="microphone">Күйі тексерілуде…</span></div>
             <div class="list-item"><strong>Хабарламалар</strong><span>Сапар мен тапсырыс жаңартулары үшін ғана; рұқсат болмаса, қолданба ішіндегі лента жұмыс істейді.</span><span class="permission-state" data-permission-status="notifications">Күйі тексерілуде…</span></div>
             <div class="list-item"><strong>Мәтіндік чат</strong><span>Құрылғы рұқсатын қажет етпейді және микрофонсыз да қолданылады.</span><span class="permission-state" data-permission-status="chat">Қосымша рұқсаты қажет емес</span></div>
@@ -1110,12 +1110,12 @@
         steps.push("Safari веб-нұсқасы: Настройки → Safari → "+(name==="location"?"Локация":name==="microphone"?"Микрофон":"Хабарламалар")+" → рұқсат ету.");
         steps.push("Тек осы сайтқа арналған Safari рұқсаты үшін: сайтты ашыңыз → мекенжай жолағындағы «aA» → «Веб-сайт баптаулары» → "+permission+" → «Рұқсат ету», содан соң бетті жаңартыңыз.");
       }else if(isAndroid){
-        $("#permissionDialogIntro").textContent="Бұл веб-нұсқа жүйелік баптауларды тікелей аша алмайды. Рұқсатты нативті қолданба баптауынан немесе браузердің сайт рұқсаттарынан өзгертіңіз.";
+        $("#permissionDialogIntro").textContent="Бұл веб-нұсқа жүйелік баптауларды тікелей аша алмайды. Рұқсатты нативті қолданба баптауынан немесе құрылғыдің сайт рұқсаттарынан өзгертіңіз.";
         steps.push("Нативті қолданба: Настройки → Приложения → Zhairem Taxi → Разрешения → "+permission+" → «Разрешить».");
-        steps.push("Браузер/PWA: мекенжай жолағындағы сайт белгішесі → «Разрешения»; немесе Настройки → Приложения → браузер (мысалы, Chrome) → Разрешения.");
+        steps.push("Құрылғы/PWA: мекенжай жолағындағы сайт белгішесі → «Разрешения»; немесе Настройки → Приложения → құрылғы (мысалы, Chrome) → Разрешения.");
       }else{
-        $("#permissionDialogIntro").textContent="Веб-нұсқа телефонның жүйелік баптауларын тікелей аша алмайды. Браузердегі осы сайттың рұқсат баптауларын өзгертіп, бетті қайта жүктеңіз.";
-        steps.push("Браузердің мекенжай жолағындағы сайт белгішесін немесе құлып белгісін басыңыз.");
+        $("#permissionDialogIntro").textContent="Веб-нұсқа телефонның жүйелік баптауларын тікелей аша алмайды. Құрылғыдегі осы сайттың рұқсат баптауларын өзгертіп, бетті қайта жүктеңіз.";
+        steps.push("Құрылғыдің мекенжай жолағындағы сайт белгішесін немесе құлып белгісін басыңыз.");
         steps.push(permission+" рұқсатын «Рұқсат ету» күйіне ауыстырып, бетті қайта жүктеңіз.");
       }
       const stepList=$("#permissionDialogSteps");
@@ -1153,7 +1153,7 @@
       try{
         if(!("Notification" in window)){
           updatePermissionStatus("notifications","unsupported");
-          if(!quiet)toast("Браузер немесе PWA жүйелік push-хабарламаларды қолдамауы мүмкін. App Store / Google Play нативті қолданбасында хабарламаларды Настройкадан қосыңыз; ішкі лента қолжетімді.");
+          if(!quiet)toast("Құрылғы немесе PWA жүйелік push-хабарламаларды қолдамауы мүмкін. App Store / Google Play нативті қолданбасында хабарламаларды Настройкадан қосыңыз; ішкі лента қолжетімді.");
           return;
         }
         if(Notification.permission!=="default"){
@@ -1618,12 +1618,12 @@
       let popup;
       try{
         popup=window.open("about:blank","_blank");
-        if(!popup){toast("WhatsApp ашылмады. Браузердің қалқымалы терезелерге рұқсатын қосыңыз.");return;}
+        if(!popup){toast("WhatsApp ашылмады. Құрылғыдің қалқымалы терезелерге рұқсатын қосыңыз.");return;}
         popup.opener=null;
         popup.location.href=whatsappUrl;
       }catch(error){
         if(popup)popup.close();
-        toast("WhatsApp ашылмады: "+(error.message||"браузер рұқсат бермеді."));
+        toast("WhatsApp ашылмады: "+(error.message||"құрылғы рұқсат бермеді."));
         return;
       }
       const orders=store.get("zhairemIntercityTrips",[]);
@@ -1812,7 +1812,7 @@
     async function startSpeech(targetCallback) {
       const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
       if(!SpeechRecognition){toast("Дауыстық тану бұл құрылғыда қолданылмайды.");return;}
-      if(!window.confirm("Микрофон дауысты мәтінге айналдыру үшін ғана пайдаланылады. Браузер рұқсат сұрауы мүмкін. Жалғастырасыз ба?"))return;
+      if(!window.confirm("Микрофон дауысты мәтінге айналдыру үшін ғана пайдаланылады. Құрылғы рұқсат сұрауы мүмкін. Жалғастырасыз ба?"))return;
       if(!navigator.mediaDevices?.getUserMedia){
         updatePermissionStatus("microphone","unsupported");
         toast("Микрофон рұқсаты қолжетімсіз. Мәтінді қолмен енгізе аласыз.");
@@ -1854,7 +1854,7 @@
     }
     function openGoogleSearch(query) {
       const popup=window.open("https://www.google.com/search?q="+encodeURIComponent(query),"_blank");
-      if(!popup)toast("Іздеу беті ашылмады. Браузердің қалқымалы терезелерге рұқсатын қосыңыз.");
+      if(!popup)toast("Іздеу беті ашылмады. Құрылғыдің қалқымалы терезелерге рұқсатын қосыңыз.");
       else popup.opener=null;
     }
     function speakText(text) {
@@ -2011,7 +2011,7 @@
       const location=order.location||DEFAULT_LOCATION;
       const text=`ZHAIREM TAXI — ТАПСЫРЫС\nҚайдан: ${order.from}\nҚайда: ${order.to}\nАты: ${order.name}\nТелефон: ${order.phone}\nБаға: 400 ₸ (350 ₸ жүргізушіге / 50 ₸ әкімшіге)\nGPS: ${location.lat}, ${location.lng}`;
       const popup=window.open("https://wa.me/"+ADMIN_PHONE.replace(/\D/g,"")+"?text="+encodeURIComponent(text),"_blank");
-      if(!popup){toast("WhatsApp ашылмады. Браузердің қалқымалы терезелерге рұқсатын қосыңыз.");return;}
+      if(!popup){toast("WhatsApp ашылмады. Құрылғыдің қалқымалы терезелерге рұқсатын қосыңыз.");return;}
       popup.opener=null;
       toast("Тапсырыс тіркеліп, жүйеге жіберілді.");
     });
@@ -2189,7 +2189,7 @@
         setTimeout(()=>{$("#toastWrap").innerHTML="";},4200);
         updateAccountUi();
       }catch(error){
-        toast("Деректерді өшіру мүмкін болмады: "+(error.message||"браузер жадқа рұқсат бермеді."));
+        toast("Деректерді өшіру мүмкін болмады: "+(error.message||"құрылғы жадқа рұқсат бермеді."));
       }
     });
 
