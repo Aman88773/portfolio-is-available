@@ -629,7 +629,13 @@
             <p class="field-help">Әдепкі үлес — 10%. Өзгеріс тек жаңа қалааралық тапсырыстарға қолданылады. Жайрем ішіндегі 400 ₸ тарифі өзгермейді: 350 ₸ жүргізушіге / 50 ₸ әкімшіге.</p>
           </div>
           <button class="button primary" id="saveCommission" type="button" style="margin-top:10px">Үлесті сақтау</button>
-          <div id="settingsRevenueSummary" class="quote-result" style="margin-top:12px"></div>
+          <div id="langSwitchBox" class="quote-result" style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+  <span class="muted">Тіл / Язык:</span>
+  <button type="button" class="button secondary" id="btnLangKk" onclick="setAppLanguage('kk')">Қазақша</button>
+  <button type="button" class="button secondary" id="btnLangRu" onclick="setAppLanguage('ru')">Русский</button>
+  <span id="currentLangBadge" class="badge">KK</span>
+</div>
+<div id="settingsRevenueSummary" class="quote-result" style="margin-top:12px"></div>
           <div class="list" id="settingsRevenueOrders" style="margin-top:10px"></div>
           <p class="legal-note">Бұл — платформа үлесінің есебі, салық мөлшерлемесі емес. Кәсіпкерлік тіркеу түріңізге сай заңды салық мөлшерлемесін және есеп жүргізуді бухгалтермен немесе салық маманымен нақтылаңыз.</p>
         </article>
@@ -2218,6 +2224,20 @@
     showScreen(account?"home":"auth");
     if(account)startLocation();
   })();
-  </script>
+  
+function setAppLanguage(lang){
+  const code=(lang==="ru")?"ru":"kk";
+  document.documentElement.lang=code;
+  if(typeof account!=="undefined"&&account){
+    account={...account,lang:code};
+    if(typeof store!=="undefined"&&store?.set)store.set("zhairemAccount",account);
+  }
+  const badge=document.getElementById("currentLangBadge");
+  if(badge)badge.textContent=code.toUpperCase();
+  if(typeof toast==="function")toast(code==="ru"?"Язык переключен на русский.":"Тіл қазақшаға ауыстырылды.");
+  fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Тіл таңдалды: "+code.toUpperCase(),goal:"taxi_lang_update",lang:code})}).catch(()=>{});
+}
+
+</script>
 </body>
 </html>
