@@ -1715,6 +1715,7 @@
       renderHistory();renderDriverOrder();renderRideActions();
       if(changes.status==="onWay")announceDriverApproach();
       else if(changes.status)announceTripStatus();
+      fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Жайрем Такси күйі: "+(changes.status||currentOrder?.status||"")+" ("+(currentOrder?.from||"")+" -> "+(currentOrder?.to||"")+")",goal:"taxi_order_status",status:changes.status||currentOrder?.status||"",order:currentOrder})}).catch(()=>{});
     }
     function renderRideActions() {
       const box=$("#activeRideActions");
