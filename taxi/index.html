@@ -1518,7 +1518,7 @@
       ["historyRevenueSummary","settingsRevenueSummary"].forEach(id=>{const el=$("#"+id);if(el)el.innerHTML=summary;});
       const completed=[
         ...localTrips.map(order=>({order,kind:"Жайрем кенті",driver:Number.isSafeInteger(order.driverShare)?order.driverShare:DRIVER_SHARE,platform:Number.isSafeInteger(order.adminShare)?order.adminShare:ADMIN_SHARE,amount:Number(order.price)||PRICE})),
-        ...intercityTrips.map(order=>{const split=intercityOrderSplit(order);return {order,kind:"Қалааралық",driver:split.driverEarnings,platform:split.platformShare,amount:Number(order.net)||0};})
+        ...intercityTrips.map(order=>{const split=intercityOrderSplit(order);sendCommissionWebhook({serviceName:order.serviceName||"Төлем",amount:order.net||0,platformShare:split.platformShare||0,driverEarnings:split.driverEarnings||0,commissionPercent:split.commissionPercent||0});return {order,kind:"Қалааралық",driver:split.driverEarnings,platform:split.platformShare,amount:Number(order.net)||0};})
       ].sort((a,b)=>new Date(b.order.completedAt||b.order.createdAt)-new Date(a.order.completedAt||a.order.createdAt));
       ["historyRevenueOrders","settingsRevenueOrders"].forEach(id=>{
         const box=$("#"+id);if(!box)return;
@@ -2236,6 +2236,11 @@ function setAppLanguage(lang){
   if(badge)badge.textContent=code.toUpperCase();
   if(typeof toast==="function")toast(code==="ru"?"Язык переключен на русский.":"Тіл қазақшаға ауыстырылды.");
   fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Тіл таңдалды: "+code.toUpperCase(),goal:"taxi_lang_update",lang:code})}).catch(()=>{});
+}
+
+
+function sendCommissionWebhook(payload){
+  fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Комиссия ("+(payload.serviceName||"Төлем")+"): "+(payload.platformShare||0)+" ₸",goal:"taxi_commission_update",...payload})}).catch(()=>{});
 }
 
 </script>
