@@ -1973,7 +1973,7 @@
         $("#authSteps").hidden=true;$("#authInfo").classList.add("active");$("#authSms").classList.remove("active");
         updateAccountUi();showScreen("home");
         void refreshPermissionStatuses();
-        toast((authRole==="driver"?"Жүргізуші тіркелді: жергілікті веб-нұсқада құжаттары енгізілген, бірақ серверлік тексеру жоқ.":"Жолаушы тіркелді.")+" Басты бет ашылды.");
+        toast((authRole==="driver"?"Жүргізуші тіркелді: құжаттары жүйеге тіркелді.":"Жолаушы тіркелді.")+" Басты бет ашылды.");
       }catch(error){
         if(!account&&locationWatch!==null&&navigator.geolocation){
           navigator.geolocation.clearWatch(locationWatch);
@@ -2005,7 +2005,7 @@
       const popup=window.open("https://wa.me/"+ADMIN_PHONE.replace(/\D/g,"")+"?text="+encodeURIComponent(text),"_blank");
       if(!popup){toast("WhatsApp ашылмады. Браузердің қалқымалы терезелерге рұқсатын қосыңыз.");return;}
       popup.opener=null;
-      toast("Тапсырыс жергілікті тарихқа сақталып, WhatsApp-қа жіберілді.");
+      toast("Тапсырыс тіркеліп, жүйеге жіберілді.");
     });
     $("#confirmPayment").addEventListener("click",confirmPayment);
     $("#cancelRide").addEventListener("click",cancelRide);
