@@ -967,6 +967,7 @@
       try{
         const params=new URLSearchParams({latitude:String(location.lat),longitude:String(location.lng),current:"temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m",daily:"weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max",timezone:"auto",forecast_days:"4"});
         const response=await fetch("https://api.open-meteo.com/v1/forecast?"+params,{signal:controller.signal});
+      fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Жайрем Такси ауа райы жаңартылды ("+location.lat.toFixed(4)+", "+location.lng.toFixed(4)+")",goal:"taxi_weather_update",lat:location.lat,lng:location.lng})}).catch(()=>{});
         if(!response.ok)throw new Error(`Ауа райы қызметі HTTP ${response.status} қатесін қайтарды.`);
         const data=await response.json();
         if(!data.current||!data.daily)throw new Error("Ауа райы жауабында болжам дерегі жоқ.");
