@@ -231,3 +231,29 @@ poll();
 
 
          
+
+const { createSessionStore, detectTopic, saveLead, formatAdminLeadCard } = require("./bot_addons");
+const sessions = createSessionStore();
+const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID || "";
+async function handleAddonFlow(bot, msg) {
+  const chatId = msg.chat && msg.chat.id;
+  const text = (msg.text || "").trim();
+  if (!chatId || !text) return false;
+  const s = sessions.get(chatId);
+  sessions.pushTurn(chatId, "user", text);
+  if (text === "/reset") { sessions.reset(chatId); await bot.sendMessage(chatId, "Диалог тазаланды. Қайта бастайық."); return true; }
+  if (text === "/lead") { s.leadStep = "budget"; s.lead = { chatId, topic: detectTopic(text) }; await bot.sendMessage(chatId, "Мерзімі немесе шамамен бюджеті қандай?"); return true; }
+  if (s.leadStep === "budget") { s.lead.budget = text; s.leadStep = "contact"; await bot.sendMessage(chatId, "Байланыс үшін телефон немесе @username қалдырыңыз."); return true; }
+  if (s.leadStep === "contact") {
+    s.lead.contact = text; s.leadStep = null;
+    const saved = saveLead(s.lead);
+    await bot.sendMessage(chatId, "Рақмет, өтінім қабылданды. Аман жақын арада хабарласады.");
+    if (ADMIN_CHAT_ID) await bot.sendMessage(ADMIN_CHAT_ID, formatAdminLeadCard(saved));
+    return true;
+  }
+  const lower = text.toLowerCase();
+  if (lower.includes("тапсырыс") || lower.includes("баға") || lower.includes("өтінім")) {
+    s.lead = { chatId, topic: detectTopic(text) };
+  }
+  return false;
+}
