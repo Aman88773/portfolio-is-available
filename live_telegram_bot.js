@@ -55,6 +55,20 @@ function pickOne(list, seed) {
   return list[Math.abs(seed) % list.length];
 }
 
+
+function buildGreetingAndIntro(state) {
+  state.turns = (state.turns || 0) + 1;
+  state.greeted = true;
+  if (state.turns === 1) {
+    return "Сәлем! Қалыңыз қалай? Бүгін қандай ойлар, қандай шаруалар болып жатыр?";
+  }
+  if (!state.introduced) {
+    state.introduced = true;
+    return "Мен — Аманның көмекшісі (@Men_komekshi_bot). Сайт, Telegram/WhatsApp боттар, контент автоматтандыру немесе Жәйрем Такси (400 ₸ бастапқы тариф) бойынша көмектесе аламын. Неден бастаймыз?";
+  }
+  return null;
+}
+
 function buildReply(chatId, text) {
   const clean = (text || "").trim();
   const state = sessions.get(chatId) || { turns: 0 };
@@ -93,7 +107,7 @@ function buildReply(chatId, text) {
     return "Сәлем! Қал-жағдай қалай, күн қалай өтті?";
   }
 
-  if (lower.includes("сәлем") || lower.includes("қалайсың") || lower.includes("хал")) {
+  if (false /* handled by buildGreetingAndIntro */ || lower.includes("қалайсың") || lower.includes("хал")) {
     return pickOne(
       [
         "Жақсы, шүкір, өзіңде не жаңалық? Не істеп жатырсың?",
@@ -173,7 +187,16 @@ async function poll() {
 
           const msg = update.message;
           if (msg && msg.chat && typeof msg.text === "string") {
-            const reply = buildReply(msg.chat.id, msg.text);
+            const st = sessions.get(msg.chat.id) || { turns: 0, greeted: false, introduced: false };
+    const txt = (msg.text || "").trim().toLowerCase();
+    const isGreet = txt === "/start" || ["сәлем","салем","салам","привет","hello","hi","сәлеметсіз бе"].some(g => txt.startsWith(g));
+    let reply;
+    if (isGreet) {
+      reply = buildGreetingAndIntro(st);
+      sessions.set(msg.chat.id, st);
+    } else {
+      reply = buildReply(msg.chat.id, msg.text);
+    }
             await tgRequest("sendMessage", {
               chat_id: msg.chat.id,
               text: reply,
