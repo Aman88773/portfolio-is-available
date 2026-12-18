@@ -1,3 +1,6 @@
 [submodule "external/cat-catch"]
 	path = external/cat-catch
 	url = https://github.com/xifangczy/cat-catch.git
+[submodule "external/CosyVoice"]
+	path = external/CosyVoice
+	url = https://github.com/QwenAudio/CosyVoice.git
