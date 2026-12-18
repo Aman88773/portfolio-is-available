@@ -199,6 +199,12 @@ async function poll() {
 
           const msg = update.message;
           if (msg && msg.chat && typeof msg.text === "string") {
+        const addonBot = {
+          sendMessage: (chat_id, text) => tgRequest("sendMessage", { chat_id, text })
+        };
+        if (await handleAddonFlow(addonBot, msg)) {
+          continue;
+        }
             const st = legacySessions.get(msg.chat.id) || { turns: 0, greeted: false, introduced: false };
     const txt = (msg.text || "").trim().toLowerCase();
     const isGreet = txt === "/start" || ["сәлем","салем","салам","привет","hello","hi","сәлеметсіз бе"].some(g => txt.startsWith(g));
