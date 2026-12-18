@@ -18,7 +18,10 @@ export async function synthesizeSpeech(text, options = {}) {
 
   const url = (process.env.TTS_PROVIDER_URL || process.env.COSYVOICE_API_URL || '').trim();
   const apiKey = (process.env.TTS_API_KEY || '').trim();
-  const timeoutMs = Number(process.env.TTS_TIMEOUT_MS || DEFAULT_TIMEOUT_MS);
+  const configuredTimeoutMs = Number(process.env.TTS_TIMEOUT_MS);
+  const timeoutMs = Number.isFinite(configuredTimeoutMs) && configuredTimeoutMs > 0
+    ? configuredTimeoutMs
+    : DEFAULT_TIMEOUT_MS;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
