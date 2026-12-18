@@ -59,14 +59,26 @@ function pickOne(list, seed) {
 function buildGreetingAndIntro(state) {
   state.turns = (state.turns || 0) + 1;
   state.greeted = true;
+
   if (state.turns === 1) {
-    return "Сәлем! Қалыңыз қалай? Бүгін қандай ойлар, қандай шаруалар болып жатыр?";
+    return pickOne([
+      "Сәлем! Қалайсың? Күн қалай өтіп жатыр?",
+      "Сәлем, амансың ба? Не жаңалық, қалай жүрсің?"
+    ]);
   }
+
   if (!state.introduced) {
     state.introduced = true;
-    return "Мен — Аманның көмекшісі (@Men_komekshi_bot). Сайт, Telegram/WhatsApp боттар, контент автоматтандыру немесе Жәйрем Такси (400 ₸ бастапқы тариф) бойынша көмектесе аламын. Неден бастаймыз?";
+    return pickOne([
+      "Жақсы, рақмет. Айтпақшы, мен — Аманның көмекшісімін. Өзіңде не істер болып жатыр?",
+      "Түсінікті. Мен Аманның көмекшісімін, қазірше жай сөйлесіп отырмыз — неден бастаймыз?"
+    ]);
   }
-  return null;
+
+  return pickOne([
+    "Иә, тыңдап тұрмын. Қандай ой келіп тұр?",
+    "Жақсы, әрі қарай қалай ойлайсың?"
+  ]);
 }
 
 function buildReply(chatId, text) {
