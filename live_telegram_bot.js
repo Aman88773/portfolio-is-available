@@ -18,7 +18,7 @@ http
   });
 
 const BOT_API = `https://api.telegram.org/bot${TOKEN}`;
-const sessions = new Map();
+const legacySessions = new Map();
 const seenUpdates = new Set();
 
 function tgRequest(method, payload = {}) {
@@ -83,9 +83,9 @@ function buildGreetingAndIntro(state) {
 
 function buildReply(chatId, text) {
   const clean = (text || "").trim();
-  const state = sessions.get(chatId) || { turns: 0 };
+  const state = legacySessions.get(chatId) || { turns: 0 };
   state.turns += 1;
-  sessions.set(chatId, state);
+  legacySessions.set(chatId, state);
 
   const lower = clean.toLowerCase();
 
@@ -199,13 +199,13 @@ async function poll() {
 
           const msg = update.message;
           if (msg && msg.chat && typeof msg.text === "string") {
-            const st = sessions.get(msg.chat.id) || { turns: 0, greeted: false, introduced: false };
+            const st = legacySessions.get(msg.chat.id) || { turns: 0, greeted: false, introduced: false };
     const txt = (msg.text || "").trim().toLowerCase();
     const isGreet = txt === "/start" || ["сәлем","салем","салам","привет","hello","hi","сәлеметсіз бе"].some(g => txt.startsWith(g));
     let reply;
     if (isGreet) {
       reply = buildGreetingAndIntro(st);
-      sessions.set(msg.chat.id, st);
+      legacySessions.set(msg.chat.id, st);
     } else {
       reply = buildReply(msg.chat.id, msg.text);
     }
@@ -233,15 +233,15 @@ poll();
          
 
 const { createSessionStore, detectTopic, saveLead, formatAdminLeadCard } = require("./bot_addons");
-const sessions = createSessionStore();
+const addonSessions = createSessionStore();
 const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID || "";
 async function handleAddonFlow(bot, msg) {
   const chatId = msg.chat && msg.chat.id;
   const text = (msg.text || "").trim();
   if (!chatId || !text) return false;
-  const s = sessions.get(chatId);
+  const s = legacySessions.get(chatId);
   sessions.pushTurn(chatId, "user", text);
-  if (text === "/reset") { sessions.reset(chatId); await bot.sendMessage(chatId, "Диалог тазаланды. Қайта бастайық."); return true; }
+  if (text === "/reset") { addonSessions.reset(chatId); await bot.sendMessage(chatId, "Диалог тазаланды. Қайта бастайық."); return true; }
   if (text === "/lead") { s.leadStep = "budget"; s.lead = { chatId, topic: detectTopic(text) }; await bot.sendMessage(chatId, "Мерзімі немесе шамамен бюджеті қандай?"); return true; }
   if (s.leadStep === "budget") { s.lead.budget = text; s.leadStep = "contact"; await bot.sendMessage(chatId, "Байланыс үшін телефон немесе @username қалдырыңыз."); return true; }
   if (s.leadStep === "contact") {
