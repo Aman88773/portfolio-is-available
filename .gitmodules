@@ -4,3 +4,6 @@
 [submodule "external/CosyVoice"]
 	path = external/CosyVoice
 	url = https://github.com/QwenAudio/CosyVoice.git
+[submodule "external/sonic-pi"]
+	path = external/sonic-pi
+	url = https://github.com/sonic-pi-net/sonic-pi.git
