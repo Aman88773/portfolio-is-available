@@ -81,13 +81,34 @@ const requiredMarkers = [
   ["AI navigator", /AI-навигатор/],
   ["offline GPS navigator", /Офлайн GPS|спутник/i],
   ["offline and online weather", /Офлайн.*Онлайн|Онлайн ауа райы/i],
-  ["fixed verification code 8791", /8791/]
+  ["one-time-code field", /autocomplete="one-time-code" maxlength="6"/]
 ];
 for (const [label, pattern] of requiredMarkers) {
   if (!pattern.test(index)) errors.push(`index.html: required feature marker missing: ${label}`);
 }
 if (!/77478632459/.test(index)) errors.push("index.html: the required contact number is missing");
-if (!/8791/.test(index)) errors.push("index.html: the fixed SMS verification code 8791 is missing");
+for (const name of ["sms-auth.js", "sms-config.js"]) {
+  const script = await read(resolve(taxiDir, name));
+  try {
+    new vm.Script(script, { filename: name });
+  } catch (error) {
+    errors.push(name + ": JavaScript syntax error: " + error.message);
+  }
+  if (!index.includes('src="' + name + '"')) errors.push("index.html: missing " + name);
+  if (!sw.includes('"./' + name + '"')) errors.push("sw.js: missing " + name);
+}
+if (/["']\/webhook["']/.test(index)) {
+  errors.push("index.html: taxi data must not be forwarded to the legacy webhook");
+}
+if (!index.includes('id="profilePhone" type="tel" readonly')) {
+  errors.push("index.html: the verified profile phone must not be editable");
+}
+if (!privacy.includes("Supabase Auth") || !privacy.includes("SMS жеткізу")) {
+  errors.push("privacy.html: optional phone provider disclosure is missing");
+}
+if (!index.includes("await smsAuth.send(phone)") || !index.includes("await smsAuth.verify(phone,")) {
+  errors.push("index.html: SMS flow is not using provider verification");
+}
 try {
   const androidManifest = await readFile(resolve(taxiDir, "android/app/src/main/AndroidManifest.xml"), "utf8");
   for (const permission of ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION", "android.permission.INTERNET"]) {

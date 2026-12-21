@@ -103,7 +103,7 @@
     .auth-step { display:none; }
     .auth-step.active { display:grid; }
     .photo-preview { width:78px; height:78px; border:1px solid var(--line); border-radius:50%; object-fit:cover; background:var(--surface2); }
-    .toast-wrap { position:fixed; z-index:100; right:14px; bottom:14px; display:grid; gap:8px; width:min(360px,calc(100% - 28px)); }
+    .toast-wrap { position:fixed; z-index:100; right:14px; bottom:14px; display:grid; gap:8px; width:min(360px,calc(100% - 28px)); pointer-events:none; }
     .toast { border-left:4px solid var(--accent); border-radius:12px; background:#25292b; padding:12px 14px; box-shadow:0 10px 30px #0008; animation:in .18s ease-out; }
     @keyframes in { from { opacity:0; transform:translateY(8px); } }
     .drawer-backdrop { position:fixed; z-index:40; inset:0; background:#0009; }
@@ -254,8 +254,9 @@
             </div>
             <div class="auth-step" id="authSms">
               <p>Телефон нөміріңізге растау коды жіберіледі. Кодты енгізіп, тіркелуді растаңыз.</p>
-              <div class="field"><label for="smsCode">SMS-код</label><input id="smsCode" inputmode="numeric" maxlength="4" placeholder="8791"></div>
+              <div class="field"><label for="smsCode">SMS-код</label><input id="smsCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 таңбалы код"></div>
               <button class="button primary full" id="verifySms">Растау және кіру</button>
+              <button class="button full" id="resetSms" type="button">Нөмірді өзгерту немесе кодты қайта алу</button>
             </div>
           </div>
         </div>
@@ -281,7 +282,7 @@
             <div class="map-point passenger-point" id="passengerMapPoint"><span>●</span><span id="passengerMapName">Сіздің мекенжайыңыз</span></div>
             <div class="map-point car-point" id="carPoint" hidden><span>🚕</span><span id="carMapInfo">GPS күтілуде</span></div>
             <span class="map-status" id="locationStatus">GPS өшірулі · Әдепкі: Жайрем · 48.0061, 67.5964</span>
-            <span class="field-help" style="position:absolute;z-index:3;top:8px;left:8px;max-width:90%;background:#111315dd;padding:5px 8px;border-radius:8px">Тірі GPS локациясы қосулы; координаттар құрылғыда жаңарып, жүйеге жіберіледі.</span>
+            <span class="field-help" style="position:absolute;z-index:3;top:8px;left:8px;max-width:90%;background:#111315dd;padding:5px 8px;border-radius:8px">GPS координаттары құрылғыда жаңарады.</span>
             <button class="button secondary" id="locateMe" style="position:absolute;z-index:4;right:9px;bottom:9px">GPS қосу</button>
           </div>
         </section>
@@ -382,6 +383,7 @@
         <div class="grid grid-2">
           <form class="card" id="rideForm">
             <h2>Қайда барамыз?</h2>
+            <p class="field-help">Тапсырыс осы құрылғыға сақталады. Оны жүргізушіге жіберу үшін WhatsApp-та хабарламаны өзіңіз жіберіңіз.</p>
             <div class="grid route">
               <div class="field"><label for="rideFrom">Қайдан</label><input id="rideFrom" value="Жайрем кенті" autocorrect="off" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
               <button type="button" class="icon-btn swap" id="swapRoute">⇄</button>
@@ -525,7 +527,7 @@
         <article class="card">
           <div class="grid grid-2">
             <div class="field"><label for="profileName">Аты-жөні</label><input id="profileName"></div>
-            <div class="field"><label for="profilePhone">Телефон</label><input id="profilePhone" type="tel"></div>
+            <div class="field"><label for="profilePhone">Телефон</label><input id="profilePhone" type="tel" readonly aria-describedby="profilePhoneHelp"><p id="profilePhoneHelp" class="field-help">Нөмірді өзгерту үшін аккаунттан шығып, басқа нөмірді SMS арқылы растаңыз.</p></div>
           </div>
           <div class="field" style="margin-top:12px"><label for="profilePhoto">Профиль фотосы</label><p class="field-help">Камера/галерея осы профиль суретін таңдау үшін ғана қолданылады.</p><input id="profilePhoto" type="file" accept="image/*" capture="environment"></div>
           <button class="button primary" id="saveProfile" style="margin-top:12px">Сақтау</button>
@@ -540,14 +542,15 @@
       </section>
 
       <section id="chatScreen" class="screen">
-        <div class="screen-head"><button class="icon-btn" data-screen="home">←</button><h1>Жолаушы мен жүргізуші чаты</h1></div>
+        <div class="screen-head"><button class="icon-btn" data-screen="home">←</button><h1>Мәтіндік жазбалар және байланыс</h1></div>
         <article class="card">
           <p class="field-help">🎙️ Микрофон тек осы батырманы басып, рұқсат бергенде дауысты мәтінге айналдыру үшін қолданылады.</p>
+          <p class="field-help">Мәтін осы құрылғыда ғана сақталады. Басқа адамға жазу үшін WhatsApp-ты ашыңыз.</p>
           <div class="chat" id="chatMessages"></div>
           <div class="chat-tools">
             <input id="chatInput" placeholder="Хабарлама жазу">
             <button class="icon-btn" id="micChat" title="Дауыспен жазу">🎙️</button>
-            <button class="icon-btn primary" id="sendChat" title="Жіберу">➤</button>
+            <button class="icon-btn primary" id="sendChat" aria-label="Құрылғыға сақтау" title="Құрылғыға сақтау">➤</button>
           </div>
           <div class="call-controls" style="margin-top:10px">
             <a class="button" id="callCounterpartyBtn" href="tel:+77478632459">Телефон қоңырауы</a>
@@ -630,10 +633,11 @@
           </div>
           <button class="button primary" id="saveCommission" type="button" style="margin-top:10px">Үлесті сақтау</button>
           <div id="langSwitchBox" class="quote-result" style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-  <span class="muted">Тіл / Язык:</span>
-  <button type="button" class="button secondary" id="btnLangKk" onclick="setAppLanguage('kk')">Қазақша</button>
-  <button type="button" class="button secondary" id="btnLangRu" onclick="setAppLanguage('ru')">Русский</button>
+  <span class="muted">Дауыс тілі / Язык голоса:</span>
+  <button type="button" class="button secondary" id="btnLangKk" aria-pressed="true">Қазақша</button>
+  <button type="button" class="button secondary" id="btnLangRu" aria-pressed="false">Русский</button>
   <span id="currentLangBadge" class="badge">KK</span>
+  <p class="field-help">Бұл баптау тек дауысты енгізу мен оқуға әсер етеді. Интерфейс қазақша қалады.</p>
 </div>
 <div id="settingsRevenueSummary" class="quote-result" style="margin-top:12px"></div>
           <div class="list" id="settingsRevenueOrders" style="margin-top:10px"></div>
@@ -668,15 +672,15 @@
       <section id="privacyScreen" class="screen">
         <div class="screen-head"><button class="icon-btn" data-screen="settings">←</button><h1>Құпиялылық саясаты</h1></div>
         <article class="card">
-          <p class="muted">Соңғы жаңарту: 2026 жылғы 23 қараша</p>
+          <p class="muted">Соңғы жаңарту: 2026 жылғы 21 желтоқсан</p>
           <h2>Қандай деректер өңделеді</h2>
           <p>Қолданба профиль аты-жөнін, телефон нөмірін, рөлді, жүргізуші енгізген көлік/құжат деректері мен фотоларын, GPS координаттарын, тапсырыстарды, төлем күйін, чат пен рейтингті және бонус қозғалысын өңдеуі мүмкін.</p>
           <h2>Сақтау және бөлісу</h2>
-          <p>Тапсырыс, тіркелу және сапар күйлері жүйеге жіберіледі, ал жылдам жұмыс үшін деректер құрылғыда да сақталады және жергілікті жад шифрланбайды. Жүргізуші құжаттарының суреттерін ортақ құрылғыда сақтамаңыз. WhatsApp-қа жібергенде хабарлама мазмұны WhatsApp-қа, ал Kaspi төлемі Kaspi.kz қызметіне беріледі және олардың өз саясаты қолданылады. Сыртқы қызметтерге жіберілетін ақпаратты тексеріңіз.</p>
+          <p>Профиль, тапсырыс, сапар және жүргізуші құжаттарының деректері осы құрылғыда сақталады. Жергілікті жад шифрланбайды. Құпия құжаттарды ортақ құрылғыда сақтамаңыз. SMS қызметі бапталса, нөмір мен растау коды тексеру үшін Supabase Auth-қа, ал нөмір SMS жеткізу қызметіне беріледі. Ашық құпиялылық саясатында WhatsApp, Kaspi және онлайн ауа райы қызметіне қандай деректер берілетіні түсіндірілген.</p>
           <h2>Рұқсаттар мен таңдау</h2>
           <p>GPS тек карта/бағыт үшін, камера немесе суреттер профиль/жүргізуші құжаттары үшін, микрофон дауысты мәтінге енгізу үшін, ал хабарламалар сапар жаңартулары үшін пайдаланылады. Қосымшада VoIP қоңырауы жоқ. Рұқсаттар тиісті функцияны таңдағанда ғана сұралады. Рұқсатты бермеу осы функцияны шектейді, бірақ қолмен мекенжай енгізу, Жайремнің әдепкі орны және қолданба ішіндегі мәтіндік чат/хабарламалар лентасы қолжетімді болып қалады.</p>
           <h2>Сақтау мерзімі және өшіру</h2>
-          <p>Құрылғыдағы кэш жазбалары тазартылғанға дейін сақталады. «Баптаулар → Деректер мен аккаунтты өшіру» пәрмені қолданбаның құрылғыдағы деректерін жояды. Бұл әрекет WhatsApp немесе Kaspi-де бұрын жіберілген деректерді жоймайды.</p>
+          <p>Құрылғыдағы кэш жазбалары тазартылғанға дейін сақталады. «Баптаулар → Деректер мен аккаунтты өшіру» пәрмені қолданбаның құрылғыдағы деректерін жояды. Бұл әрекет WhatsApp, Kaspi немесе SMS растау қызметтеріндегі деректерді жоймайды. SMS арқылы расталған тіркелгі деректерін жою үшін ашық саясаттағы сервис иесімен байланысыңыз.</p>
           <p class="field-help"><a href="./privacy.html">Құпиялылық саясатының ашық веб-нұсқасын қарау</a></p>
           <p class="field-help">Деректерді өңдеу, сақтауға байланысты шектеулер және өшіру тәсілдері осы саясатта және Баптаулар бөлімінде сипатталған.</p>
         </article>
@@ -702,8 +706,10 @@
     <button data-screen="history"><span>≡</span>Тарих</button>
     <button data-screen="account"><span>●</span>Кабинет</button>
   </nav>
-  <div class="toast-wrap" id="toastWrap"></div>
+  <div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
 
+  <script src="sms-config.js"></script>
+  <script src="sms-auth.js"></script>
   <script>
   (() => {
     "use strict";
@@ -794,10 +800,45 @@
         }
       }
     };
+    function voiceLanguage() {
+      return store.get("zhairemVoiceLanguage","kk")==="ru"?"ru-RU":"kk-KZ";
+    }
+    function renderVoiceLanguage(){
+      const ru=voiceLanguage()==="ru-RU";
+      $("#currentLangBadge").textContent=ru?"RU":"KK";
+      $("#btnLangKk").setAttribute("aria-pressed",String(!ru));
+      $("#btnLangRu").setAttribute("aria-pressed",String(ru));
+    }
+    function setVoiceLanguage(lang){
+      if(store.set("zhairemVoiceLanguage",lang)){
+        renderVoiceLanguage();
+        toast(lang==="ru"?"Язык голоса: русский.":"Дауыс тілі: қазақша.");
+      }
+    }
+    $("#btnLangKk").addEventListener("click",()=>setVoiceLanguage("kk"));
+    $("#btnLangRu").addEventListener("click",()=>setVoiceLanguage("ru"));
     let authRole="passenger";
-    let smsCode="";
+    const smsAuth=createSmsAuth(window.ZHAIREM_SMS_CONFIG);
+    let smsVersion=0;
     let smsPhone="";
     let smsRole="";
+    function resetSmsChallenge(){
+      smsVersion+=1;smsPhone="";smsRole="";
+      $("#smsCode").value="";
+      $("#authSms").classList.remove("active");
+      $("#authInfo").classList.add("active");
+    }
+    function reportSmsError(error){
+      const message={
+        unconfigured:"SMS арқылы кіру әлі бапталмаған.",
+        invalid_phone:"Телефон нөмірін халықаралық форматта дұрыс енгізіңіз.",
+        invalid_code:"Код қате немесе мерзімі өткен. SMS-тегі 6 таңбаны тексеріңіз.",
+        rate:"Тым көп сұрау жіберілді. Біраз күтіп, қайталап көріңіз.",
+        network:"SMS қызметіне қосылу мүмкін болмады. Интернетті тексеріңіз.",
+        service:"SMS қызметі сұрауды орындай алмады. Кейінірек қайталап көріңіз.",
+      }[error?.code];
+      if(message)toast(message);
+    }
     let lastAiAnswer="";
     let locationWatch=null;
     let gpsHasFix=false;
@@ -861,7 +902,6 @@
       const etaMinutes=Math.max(0,Math.round(distance/averageSpeed*60));
       const hours=Math.floor(etaMinutes/60),minutes=etaMinutes%60;
       $("#gpsLatLng").textContent=geoLocation.lat.toFixed(5)+", "+geoLocation.lng.toFixed(5);
-      if(account){fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Жайрем Такси GPS: "+geoLocation.lat.toFixed(5)+", "+geoLocation.lng.toFixed(5),goal:"taxi_location_update",lat:geoLocation.lat,lng:geoLocation.lng,speedKmh:Math.round(gpsSpeedKmh||0),destination:navigationDestination||""})}).catch(()=>{});}
       $("#gpsSpeed").textContent=Math.round(gpsSpeedKmh)+" км/сағ";
       $("#gpsHeading").textContent=headingText(gpsHeading);
       $("#gpsDistanceEta").textContent=distance.toFixed(1)+" км / "+(hours?hours+" сағ ":"")+minutes+" мин";
@@ -973,7 +1013,6 @@
       try{
         const params=new URLSearchParams({latitude:String(location.lat),longitude:String(location.lng),current:"temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m",daily:"weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max",timezone:"auto",forecast_days:"4"});
         const response=await fetch("https://api.open-meteo.com/v1/forecast?"+params,{signal:controller.signal});
-      fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Жайрем Такси ауа райы жаңартылды ("+location.lat.toFixed(4)+", "+location.lng.toFixed(4)+")",goal:"taxi_weather_update",lat:location.lat,lng:location.lng})}).catch(()=>{});
         if(!response.ok)throw new Error(`Ауа райы қызметі HTTP ${response.status} қатесін қайтарды.`);
         const data=await response.json();
         if(!data.current||!data.daily)throw new Error("Ауа райы жауабында болжам дерегі жоқ.");
@@ -1198,7 +1237,7 @@
       try{
         window.speechSynthesis.cancel();
         const utterance=new SpeechSynthesisUtterance(text);
-        const activeLang=(document.documentElement.lang||account?.lang||"").toLowerCase().startsWith("ru")?"ru-RU":"kk-KZ";utterance.lang=activeLang;
+        const activeLang=voiceLanguage();utterance.lang=activeLang;
         utterance.onerror=()=>{
           $("#navigatorVoiceSupport").textContent="Дауыс оқылмады. Бағыт мәтіні экранда сақталады.";
         };
@@ -1238,7 +1277,7 @@
       updateNavigator(message);
     }
     function announceTripStatus(shouldSpeak=true) {
-      const labels={searching:"жүргізуші ізделуде",onWay:"жүргізуші жолаушыға қарай келе жатыр",arrived:"көлік келді",completed:"сапар аяқталды",cancelled:"сапардан бас тартылды"};
+      const labels={searching:"тапсырыс құрылғыда сақталды, жіберілгені расталмаған",onWay:"жүргізуші жолаушыға қарай келе жатыр",arrived:"көлік келді",completed:"сапар аяқталды",cancelled:"сапардан бас тартылды"};
       const status=currentOrder?.status;
       updateNavigator(status
         ?`Жолаушы мен жүргізушіге: ${routeDescription(currentOrder.from,currentOrder.to)}. Сапар мәртебесі: ${labels[status]||status}.`
@@ -1462,17 +1501,17 @@
         return null;
       }
       const from=$("#rideFrom").value.trim(),to=$("#rideTo").value.trim();
-      if(!to){toast("Қайда баратыныңызды енгізіңіз.");return null;}
+      if(!from||!to){toast("Бастапқы және баратын мекенжайды енгізіңіз.");return null;}
       const history=store.get("zhairemTrips",[]);
       const order={id:"ZT-"+Date.now(),from,to,name:$("#rideName").value.trim(),phone:$("#ridePhone").value.trim(),comment:$("#rideComment").value.trim(),
         accountId:account.id,role:account.role,location:geoLocation,status:"searching",payment:"pending",price:PRICE,driverShare:DRIVER_SHARE,adminShare:ADMIN_SHARE,createdAt:new Date().toISOString()};
-      history.unshift(order);store.set("zhairemTrips",history);
-      store.set("zhairemCurrentOrder",order);currentOrder=order;
+      history.unshift(order);
+      if(!store.setMany([["zhairemTrips",history],["zhairemCurrentOrder",order]]))return null;
+      currentOrder=order;
       renderHistory();renderDriverOrder();
       renderRideActions();
-      fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Жолаушы",channel:"Жайрем Такси",text:"Жайрем Такси тапсырысы: "+(order.from||"")+" -> "+(order.to||""),goal:"taxi_order",order})}).catch(()=>{});
-    toast("Тапсырыс қабылданды. Жүргізуші ізделуде.",true);
-      addNotification("Тапсырыс қабылданды");
+      toast("Тапсырыс құрылғыда сақталды. Жүргізушіге WhatsApp арқылы жіберіңіз.",true);
+      addNotification("Тапсырыс құрылғыда сақталды");
       announceTripStatus();
       $("#passengerMapName").textContent=to;
       return order;
@@ -1518,7 +1557,7 @@
       ["historyRevenueSummary","settingsRevenueSummary"].forEach(id=>{const el=$("#"+id);if(el)el.innerHTML=summary;});
       const completed=[
         ...localTrips.map(order=>({order,kind:"Жайрем кенті",driver:Number.isSafeInteger(order.driverShare)?order.driverShare:DRIVER_SHARE,platform:Number.isSafeInteger(order.adminShare)?order.adminShare:ADMIN_SHARE,amount:Number(order.price)||PRICE})),
-        ...intercityTrips.map(order=>{const split=intercityOrderSplit(order);sendCommissionWebhook({serviceName:order.serviceName||"Төлем",amount:order.net||0,platformShare:split.platformShare||0,driverEarnings:split.driverEarnings||0,commissionPercent:split.commissionPercent||0});return {order,kind:"Қалааралық",driver:split.driverEarnings,platform:split.platformShare,amount:Number(order.net)||0};})
+        ...intercityTrips.map(order=>{const split=intercityOrderSplit(order);return {order,kind:"Қалааралық",driver:split.driverEarnings,platform:split.platformShare,amount:Number(order.net)||0};})
       ].sort((a,b)=>new Date(b.order.completedAt||b.order.createdAt)-new Date(a.order.completedAt||a.order.createdAt));
       ["historyRevenueOrders","settingsRevenueOrders"].forEach(id=>{
         const box=$("#"+id);if(!box)return;
@@ -1694,7 +1733,6 @@
       nextBalance+=reward;
       nextMovements.unshift({id:"B-"+Date.now()+"-earned",accountId:account.id,role:account.role,type:"earned",amount:reward,reason:"Аяқталған қалааралық сапар / жеткізу",orderId:order.id,time:completedAt,balanceAfter:nextBalance});
       const nextAccount={...account,bonusBalances:{...(account.bonusBalances||{}),[account.role]:nextBalance},bonusBalance:nextBalance};
-      fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Қалааралық сапар аяқталды: "+(completedOrder.from||"")+" -> "+(completedOrder.to||""),goal:"taxi_intercity_completed",order:completedOrder})}).catch(()=>{});
       if(!store.setMany([
         ["zhairemIntercityTrips",nextOrders],
         ["zhairemBonusHistory",[...nextMovements,...movements].slice(0,200)],
@@ -1724,7 +1762,6 @@
       renderHistory();renderDriverOrder();renderRideActions();
       if(changes.status==="onWay")announceDriverApproach();
       else if(changes.status)announceTripStatus();
-      fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Жайрем Такси күйі: "+(changes.status||currentOrder?.status||"")+" ("+(currentOrder?.from||"")+" -> "+(currentOrder?.to||"")+")",goal:"taxi_order_status",status:changes.status||currentOrder?.status||"",order:currentOrder})}).catch(()=>{});
     }
     function renderRideActions() {
       const box=$("#activeRideActions");
@@ -1778,10 +1815,10 @@
       const value=text.trim();if(!value)return;
       const chats=store.get("zhairemChats",[]);
       chats.push({text:value,from:account?.name||"Қолданушы",me:true,time:new Date().toISOString()});
-      store.set("zhairemChats",chats);
+      if(!store.set("zhairemChats",chats))return;
       $("#chatInput").value="";
       renderChat();
-      toast("Жаңа чат хабарламасы");
+      toast("Мәтін құрылғыда сақталды. Басқа адамға жіберілген жоқ.");
     }
     function renderChat() {
       const box=$("#chatMessages");const chats=store.get("zhairemChats",[]);
@@ -1830,7 +1867,7 @@
       }
       const releaseMicrophone=()=>stream?.getTracks().forEach(track=>track.stop());
       try{
-        const recognition=new SpeechRecognition();const activeLang=(document.documentElement.lang||account?.lang||"").toLowerCase().startsWith("ru")?"ru-RU":"kk-KZ";recognition.lang=activeLang;recognition.interimResults=false;
+        const recognition=new SpeechRecognition();const activeLang=voiceLanguage();recognition.lang=activeLang;recognition.interimResults=false;
         let receivedText=false,reportedError=false;
         recognition.onresult=e=>{
           const text=e.results?.[0]?.[0]?.transcript?.trim();
@@ -1900,6 +1937,7 @@
       if(locationWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(locationWatch);
       locationWatch=null;gpsHasFix=false;gpsState="idle";geoLocation={...DEFAULT_LOCATION};
       updateNetworkIndicator();
+      resetSmsChallenge();
       localStorage.removeItem("zhairemAccount");account=null;authRole="passenger";
       $("#authName").value="";$("#authPhone").value="+7 ";
       ["carModel","carPlate","iin","docPhoto","licenseNumber","licensePhoto","authPhoto","smsCode"].forEach(id=>$("#"+id).value="");
@@ -1909,6 +1947,7 @@
     });
 
     $$("[data-auth-role]").forEach(btn=>btn.addEventListener("click",()=>{
+      resetSmsChallenge();
       authRole=btn.dataset.authRole;
       $("#authSteps").hidden=false;
       $("#driverAuthFields").hidden=authRole==="passenger";
@@ -1926,10 +1965,12 @@
         }
       });
     });
+    $("#resetSms").addEventListener("click",resetSmsChallenge);
     $("#sendSms").addEventListener("click",async()=>{
-      const name=$("#authName").value.trim(),phone=$("#authPhone").value.trim();
-      const phoneDigits=phone.replace(/\D/g,"");
-      if(phoneDigits.length<10||phoneDigits.length>15){toast("Телефон нөмірін халықаралық форматта дұрыс енгізіңіз.");return;}
+      const name=$("#authName").value.trim(),phone=normalizeSmsPhone($("#authPhone").value);
+      if(!phone){reportSmsError({code:"invalid_phone"});return;}
+      const sendButton=$("#sendSms"),verifyButton=$("#verifySms");
+      if(sendButton.disabled||verifyButton.disabled)return;
       if(authRole==="driver"){
         if(!name){toast("Жүргізушінің аты-жөнін толтырыңыз.");return;}
         if(!$("#carModel").value.trim()||!$("#carPlate").value.trim()||!$("#iin").value.trim()||!$("#licenseNumber").value.trim()){
@@ -1941,54 +1982,78 @@
           return;
         }
       }
-      smsCode=String(Math.floor(1000+Math.random()*9000));
-      smsPhone=phone;
-      smsRole=authRole;
-      $("#smsCode").value="";
-      toast("Растау коды жіберілді.");
-      $("#authInfo").classList.remove("active");$("#authSms").classList.add("active");
+      resetSmsChallenge();
+      const version=smsVersion,role=authRole;
+      sendButton.disabled=true;
+      try{
+        await smsAuth.send(phone);
+        if(version!==smsVersion||role!==authRole||normalizeSmsPhone($("#authPhone").value)!==phone)return;
+        smsPhone=phone;smsRole=role;
+        toast("Растау коды жіберілді.");
+        $("#authInfo").classList.remove("active");$("#authSms").classList.add("active");
+        $("#smsCode").focus();
+      }catch(error){
+        if(version===smsVersion)reportSmsError(error);
+      }finally{
+        sendButton.disabled=false;
+      }
     });
     $("#verifySms").addEventListener("click",async()=>{
-      if($("#smsCode").value!==smsCode||!smsCode){toast("Растау коды қате немесе мерзімі өткен.");return;}
-      if($("#authPhone").value.trim()!==smsPhone||authRole!==smsRole){
+      const verifyButton=$("#verifySms"),phone=smsPhone,role=smsRole,version=smsVersion;
+      if(verifyButton.disabled||$("#sendSms").disabled)return;
+      if(!phone||normalizeSmsPhone($("#authPhone").value)!==phone||authRole!==role){
+        resetSmsChallenge();
         toast("Телефон немесе тіркелу рөлі өзгерген. Кодты қайта алыңыз.");
-        $("#authSms").classList.remove("active");$("#authInfo").classList.add("active");
-        smsCode="";return;
+        return;
       }
-      startLocation();
-      void requestNotificationPermission({quiet:true});
+      verifyButton.disabled=true;
+      try{
+        await smsAuth.verify(phone,$("#smsCode").value);
+      }catch(error){
+        verifyButton.disabled=false;
+        if(version===smsVersion)reportSmsError(error);
+        return;
+      }
+      if(version!==smsVersion||normalizeSmsPhone($("#authPhone").value)!==phone||authRole!==role){
+        verifyButton.disabled=false;return;
+      }
+      // Verification consumes the code. A storage failure requires a new code.
+      resetSmsChallenge();
+      const verifiedVersion=smsVersion;
       try{
         const existing=store.get("zhairemAccount",null);
-        const sameAccount=existing?.phone===smsPhone&&existing?.role===authRole;
+        const sameAccount=normalizeSmsPhone(existing?.phone)===phone&&existing?.role===role;
         const accountData={
-          id:sameAccount?existing.id:("A-"+Date.now()),role:authRole,name:$("#authName").value.trim()||"Жолаушы",phone:smsPhone,
+          id:sameAccount?existing.id:("A-"+Date.now()),role,name:$("#authName").value.trim()||"Жолаушы",phone,
           location:"Жайрем кенті",photo:await fileToDataUrl($("#authPhoto").files[0]),carModel:"",carPlate:"",
           iin:"",licenseNumber:"",documentsVerified:false,createdAt:new Date().toISOString(),
           bonusBalances:sameAccount?(existing.bonusBalances||{[existing.role]:Math.max(0,Number(existing.bonusBalance)||0)}):{}
         };
-        if(authRole==="driver"){
+        if(role==="driver"){
           accountData.carModel=$("#carModel").value.trim();accountData.carPlate=$("#carPlate").value.trim();
           accountData.iin=$("#iin").value.trim();accountData.licenseNumber=$("#licenseNumber").value.trim();
           accountData.docPhoto=await fileToDataUrl($("#docPhoto").files[0]);accountData.licensePhoto=await fileToDataUrl($("#licensePhoto").files[0]);
         }
+        if(verifiedVersion!==smsVersion||role!==authRole||normalizeSmsPhone($("#authPhone").value)!==phone)return;
         if(!store.set("zhairemAccount",accountData))throw new Error("Аккаунтты құрылғыда сақтау мүмкін болмады.");
-        fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:accountData.name||accountData.phone||"Жайрем қолданушы",channel:"Жайрем Такси",text:"Жайрем Такси тіркелу ("+accountData.role+"): "+accountData.phone,goal:"taxi_register",account:accountData})}).catch(()=>{});
         account=accountData;
-        smsCode="";$("#smsCode").value="";
-        smsPhone="";smsRole="";
+        startLocation();
+        void requestNotificationPermission({quiet:true});
         $("#authName").value="";$("#authPhone").value="+7 ";
         ["carModel","carPlate","iin","docPhoto","licenseNumber","licensePhoto","authPhoto"].forEach(id=>$("#"+id).value="");
         $("#authSteps").hidden=true;$("#authInfo").classList.add("active");$("#authSms").classList.remove("active");
         updateAccountUi();showScreen("home");
         void refreshPermissionStatuses();
-        toast((authRole==="driver"?"Жүргізуші тіркелді: құжаттары жүйеге тіркелді.":"Жолаушы тіркелді.")+" Басты бет ашылды.");
+        toast((role==="driver"?"Жүргізуші профилі осы құрылғыға сақталды. Құжаттар тексерілген жоқ.":"Жолаушы тіркелді.")+" Басты бет ашылды.");
       }catch(error){
         if(!account&&locationWatch!==null&&navigator.geolocation){
           navigator.geolocation.clearWatch(locationWatch);
           locationWatch=null;gpsHasFix=false;gpsState="idle";geoLocation={...DEFAULT_LOCATION};
           updateNetworkIndicator();
         }
-        toast("Аккаунтты сақтау немесе суретті оқу мүмкін болмады: "+(error.message||"файлға қолжетімсіз."));
+        if(verifiedVersion===smsVersion)toast("Аккаунтты сақтау немесе суретті оқу мүмкін болмады. Қайта код алыңыз.");
+      }finally{
+        verifyButton.disabled=false;
       }
     });
 
@@ -2013,7 +2078,7 @@
       const popup=window.open("https://wa.me/"+ADMIN_PHONE.replace(/\D/g,"")+"?text="+encodeURIComponent(text),"_blank");
       if(!popup){toast("WhatsApp ашылмады. Құрылғыдің қалқымалы терезелерге рұқсатын қосыңыз.");return;}
       popup.opener=null;
-      toast("Тапсырыс тіркеліп, жүйеге жіберілді.");
+      toast("Тапсырыс құрылғыда сақталды. Дайын хабарламаны WhatsApp-та өзіңіз жіберіңіз.");
     });
     $("#confirmPayment").addEventListener("click",confirmPayment);
     $("#cancelRide").addEventListener("click",cancelRide);
@@ -2039,7 +2104,7 @@
     $("#sendChat").addEventListener("click",()=>sendChat($("#chatInput").value));
     $("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat(e.currentTarget.value);});
     $("#micChat").addEventListener("click",()=>startSpeech(text=>sendChat(text)));
-    $("#inAppCall").addEventListener("click",()=>{fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Қосымша ішілік қоңырау әрекеті",goal:"taxi_call_attempt"})}).catch(()=>{});
+    $("#inAppCall").addEventListener("click",()=>{
       toast("Қосымша ішілік қоңырау веб-нұсқада қолдау таппайды. Телефон немесе WhatsApp қоңырауын пайдаланыңыз.");
     });
 
@@ -2091,7 +2156,7 @@
     $("#saveProfile").addEventListener("click",async()=>{
       if(!account)return;
       try{
-        account.name=$("#profileName").value.trim()||account.name;account.phone=$("#profilePhone").value.trim();
+        account.name=$("#profileName").value.trim()||account.name;
         if($("#profilePhoto").files[0])account.photo=await fileToDataUrl($("#profilePhoto").files[0]);
         store.set("zhairemAccount",account);updateAccountUi();toast("Профиль сақталды.");
       }catch(error){toast("Профильді сақтау немесе суретті оқу мүмкін болмады: "+(error.message||"файлға қолжетімсіз."));}
@@ -2158,7 +2223,7 @@
           if(key&&key.startsWith("zhairem"))localStorage.removeItem(key);
         }
         account=null;currentOrder=null;locationWatch=null;gpsHasFix=false;gpsState="idle";
-        smsCode="";lastAiAnswer="";
+        resetSmsChallenge();lastAiAnswer="";
         geoLocation={...DEFAULT_LOCATION};
         weatherRequestedLocation=null;weatherGpsLocationRefreshed=false;weatherLastRequestedAt=0;
         weatherOfflineMode=navigator.onLine===false;
@@ -2184,7 +2249,7 @@
         updateNetworkIndicator();
         $("#driverVehicle").textContent="";
         $("#aiMessages").innerHTML='<div class="message">Сәлеметсіз бе! Жайрем тарифі, Kaspi төлемі, құжаттар және бағыттар туралы сұраңыз.</div>';
-        renderChat();renderHistory();renderNotifications();renderIntercityOrders();updateIntercityDestination();updateIntercityService();renderWeather();applyTheme();
+        renderChat();renderHistory();renderNotifications();renderIntercityOrders();updateIntercityDestination();updateIntercityService();renderWeather();applyTheme();renderVoiceLanguage();
         $("#toastWrap").innerHTML='<div class="toast">Аккаунт пен қолданба деректері өшірілді.</div>';
         setTimeout(()=>{$("#toastWrap").innerHTML="";},4200);
         updateAccountUi();
@@ -2195,6 +2260,7 @@
 
     // Initial render
     applyTheme();
+    renderVoiceLanguage();
     renderNotifications();
     renderChat();
     renderHistory();
@@ -2225,25 +2291,6 @@
     if(account)startLocation();
   })();
   
-function setAppLanguage(lang){
-  const code=(lang==="ru")?"ru":"kk";
-  document.documentElement.lang=code;
-  if(typeof account!=="undefined"&&account){
-    account={...account,lang:code};
-    if(typeof store!=="undefined"&&store?.set)store.set("zhairemAccount",account);
-  }
-  const badge=document.getElementById("currentLangBadge");
-  if(badge)badge.textContent=code.toUpperCase();
-  if(typeof toast==="function")toast(code==="ru"?"Язык переключен на русский.":"Тіл қазақшаға ауыстырылды.");
-  fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Тіл таңдалды: "+code.toUpperCase(),goal:"taxi_lang_update",lang:code})}).catch(()=>{});
-}
-
-
-function sendCommissionWebhook(payload){
-  fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"Комиссия ("+(payload.serviceName||"Төлем")+"): "+(payload.platformShare||0)+" ₸",goal:"taxi_commission_update",...payload})}).catch(()=>{});
-}
-
-
 function refreshLiveLocation(){
   const statusEl=document.getElementById("locationStatus");
   const homeEl=document.getElementById("homeStatus");
@@ -2258,7 +2305,6 @@ function refreshLiveLocation(){
       if(statusEl)statusEl.textContent="GPS қосулы · "+lat+", "+lng;
       if(homeEl)homeEl.textContent="GPS қосулы";
       if(typeof toast==="function")toast("Локация жаңартылды: "+lat+", "+lng);
-      fetch("/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender:account?.name||account?.phone||"Жайрем Такси",channel:"Жайрем Такси",text:"GPS: "+lat+", "+lng,goal:"taxi_location_update",lat,lng})}).catch(()=>{});
     },
     ()=>{
       if(statusEl)statusEl.textContent="GPS рұқсатын тексеріңіз · Жайрем · 48.0061, 67.5964";
