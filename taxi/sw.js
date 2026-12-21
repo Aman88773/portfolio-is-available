@@ -1,12 +1,14 @@
 "use strict";
 
-const CACHE_NAME = "zhairem-taxi-v5";
+const CACHE_NAME = "zhairem-taxi-v6";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./privacy.html",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "./sms-config.js",
+  "./sms-auth.js"
 ];
 
 self.addEventListener("install", event => {
