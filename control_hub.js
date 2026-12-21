@@ -1,6 +1,5 @@
 const { SETTLEMENT, BASE_FARE_KZT, createTaxiOrder } = require('./zhairem_taxi');
 const { createLiveBotResponse } = require('./channel_connectors');
-const { buildContentPack } = require('./content_bot');
 const { evaluateDeviceHealth } = require('./iphone_guard');
 
 function initOrUpdateHub(patch = {}) {
@@ -12,7 +11,6 @@ function initOrUpdateHub(patch = {}) {
   const bot = createLiveBotResponse('whatsapp', 'Жәйремде такси керек', {
     context: { phone: '77478632459', pickup: 'Орталық алаң', dropoff: 'Вокзал' }
   });
-  const content = buildContentPack('legend_history', 'Ұлы Дала тарихы');
   const device = evaluateDeviceHealth({
     device: 'iPhone 15 Pro Max',
     network: '4G',
@@ -24,7 +22,7 @@ function initOrUpdateHub(patch = {}) {
     owner: 'Аманжол Темешалиев',
     settlement: SETTLEMENT,
     baseFareKZT: BASE_FARE_KZT,
-    allOk: Boolean(patch.allOk !== undefined ? patch.allOk : (taxi.ok && bot.reply && content.idea && device.status === 'HEALTHY')),
+    allOk: Boolean(patch.allOk !== undefined ? patch.allOk : (taxi.ok && bot.reply && device.status === 'HEALTHY')),
     taxiOrderId: patch.taxiOrderId || taxi.orderId,
     taxiFareKZT: patch.taxiFareKZT || taxi.totalFareKZT,
     deviceStatus: patch.deviceStatus || device.status,
