@@ -103,7 +103,7 @@
     .auth-step { display:none; }
     .auth-step.active { display:grid; }
     .photo-preview { width:78px; height:78px; border:1px solid var(--line); border-radius:50%; object-fit:cover; background:var(--surface2); }
-    .toast-wrap { position:fixed; z-index:100; right:14px; bottom:14px; display:grid; gap:8px; width:min(360px,calc(100% - 28px)); }
+    .toast-wrap { position:fixed; z-index:100; right:14px; bottom:14px; display:grid; gap:8px; width:min(360px,calc(100% - 28px)); pointer-events:none; }
     .toast { border-left:4px solid var(--accent); border-radius:12px; background:#25292b; padding:12px 14px; box-shadow:0 10px 30px #0008; animation:in .18s ease-out; }
     @keyframes in { from { opacity:0; transform:translateY(8px); } }
     .drawer-backdrop { position:fixed; z-index:40; inset:0; background:#0009; }
@@ -383,6 +383,7 @@
         <div class="grid grid-2">
           <form class="card" id="rideForm">
             <h2>Қайда барамыз?</h2>
+            <p class="field-help">Тапсырыс осы құрылғыға сақталады. Оны жүргізушіге жіберу үшін WhatsApp-та хабарламаны өзіңіз жіберіңіз.</p>
             <div class="grid route">
               <div class="field"><label for="rideFrom">Қайдан</label><input id="rideFrom" value="Жайрем кенті" autocorrect="off" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
               <button type="button" class="icon-btn swap" id="swapRoute">⇄</button>
@@ -541,14 +542,15 @@
       </section>
 
       <section id="chatScreen" class="screen">
-        <div class="screen-head"><button class="icon-btn" data-screen="home">←</button><h1>Жолаушы мен жүргізуші чаты</h1></div>
+        <div class="screen-head"><button class="icon-btn" data-screen="home">←</button><h1>Мәтіндік жазбалар және байланыс</h1></div>
         <article class="card">
           <p class="field-help">🎙️ Микрофон тек осы батырманы басып, рұқсат бергенде дауысты мәтінге айналдыру үшін қолданылады.</p>
+          <p class="field-help">Мәтін осы құрылғыда ғана сақталады. Басқа адамға жазу үшін WhatsApp-ты ашыңыз.</p>
           <div class="chat" id="chatMessages"></div>
           <div class="chat-tools">
             <input id="chatInput" placeholder="Хабарлама жазу">
             <button class="icon-btn" id="micChat" title="Дауыспен жазу">🎙️</button>
-            <button class="icon-btn primary" id="sendChat" title="Жіберу">➤</button>
+            <button class="icon-btn primary" id="sendChat" aria-label="Құрылғыға сақтау" title="Құрылғыға сақтау">➤</button>
           </div>
           <div class="call-controls" style="margin-top:10px">
             <a class="button" id="callCounterpartyBtn" href="tel:+77478632459">Телефон қоңырауы</a>
@@ -631,10 +633,11 @@
           </div>
           <button class="button primary" id="saveCommission" type="button" style="margin-top:10px">Үлесті сақтау</button>
           <div id="langSwitchBox" class="quote-result" style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-  <span class="muted">Тіл / Язык:</span>
-  <button type="button" class="button secondary" id="btnLangKk" onclick="setAppLanguage('kk')">Қазақша</button>
-  <button type="button" class="button secondary" id="btnLangRu" onclick="setAppLanguage('ru')">Русский</button>
+  <span class="muted">Дауыс тілі / Язык голоса:</span>
+  <button type="button" class="button secondary" id="btnLangKk" aria-pressed="true">Қазақша</button>
+  <button type="button" class="button secondary" id="btnLangRu" aria-pressed="false">Русский</button>
   <span id="currentLangBadge" class="badge">KK</span>
+  <p class="field-help">Бұл баптау тек дауысты енгізу мен оқуға әсер етеді. Интерфейс қазақша қалады.</p>
 </div>
 <div id="settingsRevenueSummary" class="quote-result" style="margin-top:12px"></div>
           <div class="list" id="settingsRevenueOrders" style="margin-top:10px"></div>
@@ -703,7 +706,7 @@
     <button data-screen="history"><span>≡</span>Тарих</button>
     <button data-screen="account"><span>●</span>Кабинет</button>
   </nav>
-  <div class="toast-wrap" id="toastWrap"></div>
+  <div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
 
   <script src="sms-config.js"></script>
   <script src="sms-auth.js"></script>
@@ -797,6 +800,23 @@
         }
       }
     };
+    function voiceLanguage() {
+      return store.get("zhairemVoiceLanguage","kk")==="ru"?"ru-RU":"kk-KZ";
+    }
+    function renderVoiceLanguage(){
+      const ru=voiceLanguage()==="ru-RU";
+      $("#currentLangBadge").textContent=ru?"RU":"KK";
+      $("#btnLangKk").setAttribute("aria-pressed",String(!ru));
+      $("#btnLangRu").setAttribute("aria-pressed",String(ru));
+    }
+    function setVoiceLanguage(lang){
+      if(store.set("zhairemVoiceLanguage",lang)){
+        renderVoiceLanguage();
+        toast(lang==="ru"?"Язык голоса: русский.":"Дауыс тілі: қазақша.");
+      }
+    }
+    $("#btnLangKk").addEventListener("click",()=>setVoiceLanguage("kk"));
+    $("#btnLangRu").addEventListener("click",()=>setVoiceLanguage("ru"));
     let authRole="passenger";
     const smsAuth=createSmsAuth(window.ZHAIREM_SMS_CONFIG);
     let smsVersion=0;
@@ -1217,7 +1237,7 @@
       try{
         window.speechSynthesis.cancel();
         const utterance=new SpeechSynthesisUtterance(text);
-        const activeLang=(document.documentElement.lang||account?.lang||"").toLowerCase().startsWith("ru")?"ru-RU":"kk-KZ";utterance.lang=activeLang;
+        const activeLang=voiceLanguage();utterance.lang=activeLang;
         utterance.onerror=()=>{
           $("#navigatorVoiceSupport").textContent="Дауыс оқылмады. Бағыт мәтіні экранда сақталады.";
         };
@@ -1257,7 +1277,7 @@
       updateNavigator(message);
     }
     function announceTripStatus(shouldSpeak=true) {
-      const labels={searching:"жүргізуші ізделуде",onWay:"жүргізуші жолаушыға қарай келе жатыр",arrived:"көлік келді",completed:"сапар аяқталды",cancelled:"сапардан бас тартылды"};
+      const labels={searching:"тапсырыс құрылғыда сақталды, жіберілгені расталмаған",onWay:"жүргізуші жолаушыға қарай келе жатыр",arrived:"көлік келді",completed:"сапар аяқталды",cancelled:"сапардан бас тартылды"};
       const status=currentOrder?.status;
       updateNavigator(status
         ?`Жолаушы мен жүргізушіге: ${routeDescription(currentOrder.from,currentOrder.to)}. Сапар мәртебесі: ${labels[status]||status}.`
@@ -1481,16 +1501,17 @@
         return null;
       }
       const from=$("#rideFrom").value.trim(),to=$("#rideTo").value.trim();
-      if(!to){toast("Қайда баратыныңызды енгізіңіз.");return null;}
+      if(!from||!to){toast("Бастапқы және баратын мекенжайды енгізіңіз.");return null;}
       const history=store.get("zhairemTrips",[]);
       const order={id:"ZT-"+Date.now(),from,to,name:$("#rideName").value.trim(),phone:$("#ridePhone").value.trim(),comment:$("#rideComment").value.trim(),
         accountId:account.id,role:account.role,location:geoLocation,status:"searching",payment:"pending",price:PRICE,driverShare:DRIVER_SHARE,adminShare:ADMIN_SHARE,createdAt:new Date().toISOString()};
-      history.unshift(order);store.set("zhairemTrips",history);
-      store.set("zhairemCurrentOrder",order);currentOrder=order;
+      history.unshift(order);
+      if(!store.setMany([["zhairemTrips",history],["zhairemCurrentOrder",order]]))return null;
+      currentOrder=order;
       renderHistory();renderDriverOrder();
       renderRideActions();
-    toast("Тапсырыс қабылданды. Жүргізуші ізделуде.",true);
-      addNotification("Тапсырыс қабылданды");
+      toast("Тапсырыс құрылғыда сақталды. Жүргізушіге WhatsApp арқылы жіберіңіз.",true);
+      addNotification("Тапсырыс құрылғыда сақталды");
       announceTripStatus();
       $("#passengerMapName").textContent=to;
       return order;
@@ -1794,10 +1815,10 @@
       const value=text.trim();if(!value)return;
       const chats=store.get("zhairemChats",[]);
       chats.push({text:value,from:account?.name||"Қолданушы",me:true,time:new Date().toISOString()});
-      store.set("zhairemChats",chats);
+      if(!store.set("zhairemChats",chats))return;
       $("#chatInput").value="";
       renderChat();
-      toast("Жаңа чат хабарламасы");
+      toast("Мәтін құрылғыда сақталды. Басқа адамға жіберілген жоқ.");
     }
     function renderChat() {
       const box=$("#chatMessages");const chats=store.get("zhairemChats",[]);
@@ -1846,7 +1867,7 @@
       }
       const releaseMicrophone=()=>stream?.getTracks().forEach(track=>track.stop());
       try{
-        const recognition=new SpeechRecognition();const activeLang=(document.documentElement.lang||account?.lang||"").toLowerCase().startsWith("ru")?"ru-RU":"kk-KZ";recognition.lang=activeLang;recognition.interimResults=false;
+        const recognition=new SpeechRecognition();const activeLang=voiceLanguage();recognition.lang=activeLang;recognition.interimResults=false;
         let receivedText=false,reportedError=false;
         recognition.onresult=e=>{
           const text=e.results?.[0]?.[0]?.transcript?.trim();
@@ -2228,7 +2249,7 @@
         updateNetworkIndicator();
         $("#driverVehicle").textContent="";
         $("#aiMessages").innerHTML='<div class="message">Сәлеметсіз бе! Жайрем тарифі, Kaspi төлемі, құжаттар және бағыттар туралы сұраңыз.</div>';
-        renderChat();renderHistory();renderNotifications();renderIntercityOrders();updateIntercityDestination();updateIntercityService();renderWeather();applyTheme();
+        renderChat();renderHistory();renderNotifications();renderIntercityOrders();updateIntercityDestination();updateIntercityService();renderWeather();applyTheme();renderVoiceLanguage();
         $("#toastWrap").innerHTML='<div class="toast">Аккаунт пен қолданба деректері өшірілді.</div>';
         setTimeout(()=>{$("#toastWrap").innerHTML="";},4200);
         updateAccountUi();
@@ -2239,6 +2260,7 @@
 
     // Initial render
     applyTheme();
+    renderVoiceLanguage();
     renderNotifications();
     renderChat();
     renderHistory();
@@ -2269,19 +2291,6 @@
     if(account)startLocation();
   })();
   
-function setAppLanguage(lang){
-  const code=(lang==="ru")?"ru":"kk";
-  document.documentElement.lang=code;
-  if(typeof account!=="undefined"&&account){
-    account={...account,lang:code};
-    if(typeof store!=="undefined"&&store?.set)store.set("zhairemAccount",account);
-  }
-  const badge=document.getElementById("currentLangBadge");
-  if(badge)badge.textContent=code.toUpperCase();
-  if(typeof toast==="function")toast(code==="ru"?"Язык переключен на русский.":"Тіл қазақшаға ауыстырылды.");
-}
-
-
 function refreshLiveLocation(){
   const statusEl=document.getElementById("locationStatus");
   const homeEl=document.getElementById("homeStatus");
