@@ -18,7 +18,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: taxi/package-lock.json
 
@@ -31,7 +31,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools
+          packages: platform-tools platforms;android-37
 
       - name: Install dependencies
         working-directory: taxi
@@ -42,9 +42,9 @@ jobs:
         run: |
           npm run build
           if [[ ! -d android ]]; then
-            npx cap add android
+            npm run android:add
           fi
-          npx cap sync android
+          npm run android:sync
 
       - name: Configure release signing when keystore secrets are present
         working-directory: taxi
