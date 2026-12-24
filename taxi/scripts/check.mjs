@@ -23,6 +23,7 @@ function checkHtml(name, source) {
   for (const error of parseErrors) errors.push(`${name}: HTML ${error.code} at ${error.startLine}:${error.startCol}`);
 
   const ids = new Set();
+  const scripts = [];
   function visit(node) {
     const id = node.attrs?.find((attribute) => attribute.name === "id")?.value;
     if (id !== undefined) {
@@ -30,13 +31,20 @@ function checkHtml(name, source) {
       if (ids.has(id)) errors.push(`${name}: duplicate HTML id "${id}"`);
       ids.add(id);
     }
+    if (node.tagName === "script") {
+      // parse5 handles HTML raw-text boundaries; do not approximate markup with a regex.
+      const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
+      const type = (attrs.type ?? "").trim().toLowerCase();
+      if (!Object.hasOwn(attrs, "src") && (!type || ["text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript"].includes(type))) {
+        scripts.push((node.childNodes ?? []).filter(child => child.nodeName === "#text").map(child => child.value).join(""));
+      }
+    }
     for (const child of node.childNodes ?? []) visit(child);
     if (node.content) visit(node.content);
   }
   visit(document);
 
-  const scripts = [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)];
-  scripts.forEach(([, script], index) => {
+  scripts.forEach((script, index) => {
     if (!script.trim()) return;
     try {
       new vm.Script(script, { filename: `${name}:inline-script-${index + 1}` });

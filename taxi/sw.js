@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "zhairem-taxi-v5";
+const CACHE_NAME = "zhairem-taxi-v6";
 const CORE_ASSETS = [
   "./",
   "./index.html",

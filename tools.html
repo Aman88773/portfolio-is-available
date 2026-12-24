@@ -697,7 +697,14 @@
                 navigator.geolocation.getCurrentPosition((position) => {
                     let lat = position.coords.latitude.toFixed(4);
                     let lon = position.coords.longitude.toFixed(4);
-                    res.innerHTML = `Координаттар: ${lat}, ${lon} <br><a href="https://maps.google.com/?q=${lat},${lon}" target="_blank" style="color: #0984e3; font-weight: bold;">🗺️ Спутниктік картадан ашу</a>`;
+                    const link = document.createElement("a");
+                    link.href = "https://maps.google.com/?q=" + encodeURIComponent(lat + "," + lon);
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    link.style.color = "#0984e3";
+                    link.style.fontWeight = "bold";
+                    link.textContent = "🗺️ Спутниктік картадан ашу";
+                    res.replaceChildren(document.createTextNode(`Координаттар: ${lat}, ${lon} `), document.createElement("br"), link);
                 }, () => {
                     res.textContent = "GPS рұқсаты сөндірулі ❌";
                 });
@@ -711,8 +718,8 @@
             let res = document.getElementById('gpsResult');
             if(addr.trim() !== '') {
                 let encoded = encodeURIComponent(addr);
-                window.open(`https://www.google.com/maps/search/?api=1&query=${encoded}`, '_blank');
-                res.innerHTML = `Мекенжай: ${addr} (Карта ашылды 🗺️)`;
+                window.open(`https://www.google.com/maps/search/?api=1&query=${encoded}`, '_blank', 'noopener,noreferrer');
+                res.textContent = `Мекенжай: ${addr} (Карта ашылды 🗺️)`;
             } else {
                 res.textContent = "Мекенжайды немесе қаланы жазыңыз!";
             }
@@ -729,20 +736,6 @@
             let operators = ['Kcell / Activ', 'Tele2 / Altel', 'Beeline KZ'];
             let randomOp = operators[Math.floor(Math.random() * operators.length)];
             res.textContent = `Оператор: ${randomOp}, Аймақ: Қазақстан 🇰🇿`;
-        }
-
-        // 3. Музыка плеері
-        function playMusic() {
-            let audio = document.getElementById('audioPlayer');
-            let songUrl = document.getElementById('songSelect').value;
-            audio.src = songUrl;
-            audio.play();
-        }
-
-        function stopMusic() {
-            let audio = document.getElementById('audioPlayer');
-            audio.pause();
-            audio.currentTime = 0;
         }
 
         // Дизайн
