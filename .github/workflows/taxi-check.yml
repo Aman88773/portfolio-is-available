@@ -6,9 +6,6 @@ on:
       - "taxi/**"
       - ".github/workflows/taxi-check.yml"
   pull_request:
-    paths:
-      - "taxi/**"
-      - ".github/workflows/taxi-check.yml"
 
 permissions:
   contents: read
@@ -20,6 +17,20 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine whether Android build is required
+        id: changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE_SHA" HEAD -- taxi/ .github/workflows/taxi-check.yml .github/workflows/android-aab.yml; then
+            echo "android=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "android=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -41,20 +52,20 @@ jobs:
         run: npm audit --audit-level high
 
       - name: Set up Java for Android validation
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.android == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
       - name: Set up Android SDK for validation
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.android == 'true'
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools platforms;android-36
 
       - name: Verify Android debug build without release signing
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.android == 'true'
         working-directory: taxi
         run: |
           npm run build
