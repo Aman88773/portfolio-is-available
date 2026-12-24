@@ -51,7 +51,7 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools platforms;android-37
+          packages: platform-tools platforms;android-36
 
       - name: Verify Android debug build without release signing
         if: github.event_name == 'pull_request'
