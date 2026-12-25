@@ -1,0 +1,102 @@
+name: Browser quality checks
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'taxi/**'
+      - '.github/quality/**'
+      - '.github/workflows/browser-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install pinned Playwright in isolated runner directory
+        run: |
+          mkdir -p "$RUNNER_TEMP/browser-quality"
+          npm install --prefix "$RUNNER_TEMP/browser-quality" --no-audit --no-fund --ignore-scripts --no-package-lock @playwright/test@1.66.1
+          "$RUNNER_TEMP/browser-quality/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test local public pages only
+        shell: bash
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/playwright-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/taxi/ >/dev/null
+          cp .github/quality/smoke.spec.cjs "$RUNNER_TEMP/browser-quality/"
+          cd "$RUNNER_TEMP/browser-quality"
+          ./node_modules/.bin/playwright test smoke.spec.cjs --workers=1 --reporter=line
+
+  lighthouse:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install pinned Lighthouse CI in isolated runner directory
+        run: |
+          mkdir -p "$RUNNER_TEMP/lighthouse-quality"
+          npm install --prefix "$RUNNER_TEMP/lighthouse-quality" --no-audit --no-fund --ignore-scripts --no-package-lock @lhci/cli@0.18.0
+      - name: Collect scores locally
+        shell: bash
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/lighthouse-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/taxi/ >/dev/null
+          cp .github/quality/lighthouserc.cjs "$RUNNER_TEMP/lighthouse-quality/"
+          cd "$RUNNER_TEMP/lighthouse-quality"
+          export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          ./node_modules/.bin/lhci collect --config=./lighthouserc.cjs
+          ./node_modules/.bin/lhci assert --config=./lighthouserc.cjs
+          node <<'JS'
+          const fs = require('node:fs');
+          const reports = fs.readdirSync('.lighthouseci').filter(f => /^lhr-.*\.json$/.test(f));
+          if (reports.length < 2) throw new Error('Expected both local page reports');
+          const rows = reports.map(file => {
+            const result = JSON.parse(fs.readFileSync('.lighthouseci/' + file, 'utf8'));
+            const score = category => {
+              const value = result.categories[category]?.score;
+              return typeof value === 'number' ? Math.round(value * 100) : 'N/A';
+            };
+            return '| ' + new URL(result.requestedUrl).pathname + ' | ' +
+              ['performance', 'accessibility', 'best-practices', 'seo'].map(score).join(' | ') + ' |';
+          });
+          const summary = ['## Lighthouse CI (local pages)', '', '| Page | Performance | Accessibility | Best practices | SEO |',
+            '| --- | ---: | ---: | ---: | ---: |', ...rows,
+            '', 'Initial quality thresholds are advisory warnings. No reports are uploaded to external storage.'].join('\n') + '\n';
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          console.log(summary);
+          JS
