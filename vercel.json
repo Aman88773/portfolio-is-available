@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "review-remove-content-studio": false
+    }
+  }
+}
