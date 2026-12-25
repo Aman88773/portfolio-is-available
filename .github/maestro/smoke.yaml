@@ -1,0 +1,9 @@
+appId: kz.zhairem.taxi
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Жолаушы ретінде кіру"
+- assertVisible: "Жүргізуші ретінде тіркелу"
+- tapOn: "Жолаушы ретінде кіру"
+- assertVisible: "Аты-жөні"
+- assertVisible: "SMS код алу"
